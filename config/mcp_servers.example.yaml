@@ -1,0 +1,69 @@
+# Sabit MCP sunucuları. Ajan açılışta bunlara bağlanır ve araçlarını keşfeder.
+#
+# Bu dosyayı "mcp_servers.yaml" adıyla kopyalayıp düzenleyebilirsin.
+#
+#   <ad>           : Sunucu öneki. Araçlar modele "<ad>__<arac>" olarak gösterilir.
+#   enabled        : false ise bağlanılmaz
+#   command / args : Sunucuyu başlatan komut (stdio üzerinden konuşulur, port açılmaz)
+#   cwd / env      : Çalışma klasörü ve ek ortam değişkenleri
+#   default_risk   : Bu sunucunun araçları için varsayılan risk. Bilmediğin bir sunucuda YUKSEK bırak.
+#   tool_overrides : Araç bazında risk, telefonda görünen Türkçe etiket, açıklama, kapatma
+#
+# Kullanılabilecek yer tutucular:
+#   {python}  → backend'i çalıştıran Python (sanal ortamdaki)
+#   {backend} → backend klasörü
+#   {project} → proje ana klasörü
+#   {data}    → backend/data klasörü
+#   {home}    → kullanıcı klasörün (ör. C:/Users/<kullanıcı>)
+
+servers:
+  notlar:
+    enabled: true
+    command: "{python}"
+    args: ["-m", "mcp_servers.yerel_notlar"]
+    cwd: "{backend}"
+    env:
+      # Notlar burada .md dosyası olarak durur; Dosya Gezgini'nden açıp okuyabilirsin.
+      NOTLAR_DIR: "{home}/AjanNotlari"
+    default_risk: ORTA
+    # etiket: telefonda görünen Türkçe açıklama · ornekler: araç seçicinin kullandığı Türkçe cümleler
+    tool_overrides:
+      not_olustur:
+        etiket: "Yeni not oluşturur"
+        ornekler: ["Not al: yarın toplantı var", "bunu not et"]
+      notlari_listele:
+        risk: OKUMA
+        etiket: "Notları listeler"
+        ornekler: ["Notlarımı listele", "hangi notlarım var?"]
+      not_oku:
+        risk: OKUMA
+        etiket: "Bir notu okur"
+        ornekler: ["Alışveriş notunu oku", "toplantı notunda ne yazıyordu?"]
+      not_sil:
+        risk: YUKSEK
+        etiket: "Bir notu siler"
+        ornekler: ["Alışveriş notunu sil"]
+      gorev_ekle:
+        etiket: "Görev listesine ekler"
+        ornekler: ["Görevlerime ödevi teslim et ekle", "yapılacaklara market ekle"]
+      gorevleri_listele:
+        risk: OKUMA
+        etiket: "Görevleri listeler"
+        ornekler: ["Görevlerim neler?", "yapılacaklar listemi göster"]
+      gorev_tamamla:
+        etiket: "Görevi tamamlandı yapar"
+        ornekler: ["2 numaralı görevi tamamladım"]
+      hatirlatici_ekle:
+        etiket: "Hatırlatıcı kurar (zamanı gelince bilgisayarda bildirim çıkar)"
+        ornekler: ["Yarın 14:00'te dişçiyi hatırlat", "20 dakika sonra çamaşırı hatırlat"]
+      hatirlaticilari_listele:
+        risk: OKUMA
+        etiket: "Hatırlatıcıları listeler"
+        ornekler: ["Hatırlatıcılarım neler?"]
+
+  # Örnek: resmî filesystem MCP sunucusu (Node.js gerekir). Açmadan önce yolu düzenle.
+  # dosyasistemi:
+  #   enabled: false
+  #   command: npx
+  #   args: ["-y", "@modelcontextprotocol/server-filesystem", "{home}/AjanTest"]
+  #   default_risk: YUKSEK

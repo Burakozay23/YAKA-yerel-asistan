@@ -1,0 +1,53 @@
+# Ajanın ONAYSIZ açabildiği uygulamalar.
+#
+# Bu dosyayı "applications.yaml" adıyla kopyalayıp kendi bilgisayarına göre düzenle.
+# (applications.yaml .gitignore içindedir; bu örnek dosya GitHub'a gider.)
+#
+# Burada OLMAYAN uygulamalar da açılabilir: ajan onları Başlat menüsü ve masaüstü
+# kısayollarında bulur, ama açmadan önce telefondan onay ister. Sık kullandığın bir uygulamayı
+# buraya eklersen onay sorulmaz.
+#
+# Anahtar (ör. "chrome"): küçük harf, ASCII, alt çizgi.
+#   display_name : Kullanıcıya gösterilen ad (model de bu adla eşleştirir)
+#   aliases      : Kullanıcının söyleyebileceği diğer adlar
+#   launch       : Çalıştırılacak program. Tam yol veya PATH'te bulunan ad.
+#                  Kullanıcı klasöründeki programlar için adını yazma, değişken kullan:
+#                  "%LOCALAPPDATA%/Discord/Update.exe", "{home}/..." veya "~/..."
+#                  Microsoft Store uygulamaları için "uri:<protokol>" kullanılabilir (ör. "uri:spotify:")
+#   args         : Programa verilecek ek argümanlar (isteğe bağlı)
+#   process_names: Görev Yöneticisi → Ayrıntılar'daki süreç adları (durum ve kapatma için)
+#
+# Steam OYUNLARI buraya yazılmaz; ajan Steam'de yüklü oyunları kendisi bulur (oyun_baslat).
+
+applications:
+  not_defteri:
+    display_name: Not Defteri
+    aliases: [notepad, not defteri]
+    launch: notepad.exe
+    process_names: [notepad.exe]
+
+  hesap_makinesi:
+    display_name: Hesap Makinesi
+    aliases: [calculator, hesap makinesi]
+    launch: calc.exe
+    # Windows 11'de calc.exe asıl uygulamayı başlatıp kapanır; çalışan süreç CalculatorApp.exe'dir.
+    process_names: [calculatorapp.exe, calc.exe]
+
+  chrome:
+    display_name: Google Chrome
+    aliases: [chrome, google chrome, krom, tarayıcı]
+    launch: "C:/Program Files/Google/Chrome/Application/chrome.exe"
+    process_names: [chrome.exe]
+
+  steam:
+    display_name: Steam
+    aliases: [steam]
+    launch: "C:/Program Files (x86)/Steam/steam.exe"
+    process_names: [steam.exe, steamwebhelper.exe]
+
+  # Spotify (Microsoft Store sürümü) örneği:
+  # spotify:
+  #   display_name: Spotify
+  #   aliases: [spotify, müzik]
+  #   launch: "uri:spotify:"
+  #   process_names: [spotify.exe]

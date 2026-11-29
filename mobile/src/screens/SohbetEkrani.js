@@ -1,0 +1,348 @@
+// Sohbet ekranı.
+// 1) Mesaj (veya hızlı tuş) gönderilince sunucu bir görev başlatır ve görev numarasını döner.
+// 2) Görev bitene kadar her ~1 saniyede durumu sorarız (polling).
+// 3) Görev onay beklerse onay kartı yazı kutusunun üstünde açılır, telefon titrer.
+// 4) Görev bitince ajanın cevabı ve yaptıkları ("fiş") sohbete eklenir.
+//
+// Klavye: içerik KlavyeAlani ile klavyenin üstüne itilir (Android'deki boşluk hatası için
+// bileşenin açıklamasına bak).
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  FlatList,
+  Keyboard,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { useHeaderHeight } from '@react-navigation/elements';
+import { useFocusEffect } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import * as Haptics from 'expo-haptics';
+
+import DurumGostergesi from '../components/DurumGostergesi';
+import HizliTuslar from '../components/HizliTuslar';
+import KlavyeAlani from '../components/KlavyeAlani';
+import MesajBalonu from '../components/MesajBalonu';
+import OnayKarti from '../components/OnayKarti';
+import { kullanimKaydet, kullanimYukle } from '../storage/oturum';
+import { renk, yaricap } from '../tema';
+
+const SORGU_ARALIGI = 1000; // ms
+const EN_FAZLA_AG_HATASI = 5;
+
+function titret(tur) {
+  if (Platform.OS === 'web') return;
+  Haptics.notificationAsync(tur).catch(() => {});
+}
+
+export default function SohbetEkrani({ navigation, api }) {
+  const [mesajlar, setMesajlar] = useState([]);
+  const [metin, setMetin] = useState('');
+  const [gorev, setGorev] = useState(null); // sunucudaki aktif görevin son hali
+  const [kararGonderiliyor, setKararGonderiliyor] = useState(false);
+  const [kartlar, setKartlar] = useState([]);
+  const [kullanim, setKullanim] = useState({});
+  const [durum, setDurum] = useState(null); // { hazir, model } | { hata }
+  const [klavyeAcik, setKlavyeAcik] = useState(false);
+
+  const listeRef = useRef(null);
+  const girdiRef = useRef(null);
+  const zamanlayici = useRef(null);
+  const agHatasi = useRef(0);
+  const ekranAcik = useRef(true);
+  const sonOnayId = useRef(null);
+  const basligiYukseklik = useHeaderHeight();
+  const kenar = useSafeAreaInsets();
+
+  // ------------------------------------------------------------ yaşam döngüsü
+  useEffect(() => {
+    ekranAcik.current = true;
+    const ac = Keyboard.addListener('keyboardDidShow', () => {
+      setKlavyeAcik(true);
+      setTimeout(() => listeRef.current?.scrollToEnd({ animated: true }), 50);
+    });
+    const kapa = Keyboard.addListener('keyboardDidHide', () => setKlavyeAcik(false));
+    kullanimYukle().then(setKullanim);
+    return () => {
+      ekranAcik.current = false;
+      clearTimeout(zamanlayici.current);
+      ac.remove();
+      kapa.remove();
+    };
+  }, []);
+
+  // Ekrana her dönüldüğünde (ör. Ayarlar'dan) tuşları ve sunucu durumunu tazele.
+  const tazele = useCallback(async () => {
+    try {
+      const k = await api.hizliEylemler();
+      setKartlar(k.kartlar || []);
+    } catch {
+      // eski sunucu sürümü veya bağlantı yok: tuş şeridi gizli kalır
+    }
+    try {
+      const d = await api.durum();
+      setDurum({ hazir: d.ollama_hazir, model: d.model });
+    } catch (e) {
+      setDurum({ hata: e.message });
+    }
+  }, [api]);
+  useFocusEffect(
+    useCallback(() => {
+      tazele();
+    }, [tazele]),
+  );
+
+  // ------------------------------------------------------------ başlık
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <View style={styles.baslikSag}>
+          <Pressable onPress={() => navigation.navigate('Ayarlar')} style={styles.durumHap} hitSlop={6}>
+            <View
+              style={[
+                styles.durumNokta,
+                { backgroundColor: !durum ? renk.tusKenar : durum.hazir ? renk.yesil : renk.kirmizi },
+              ]}
+            />
+            <Text style={styles.durumYazi} numberOfLines={1}>
+              {!durum ? 'Bağlanıyor' : durum.hata ? 'Bağlantı yok' : durum.hazir ? durum.model : 'Model kapalı'}
+            </Text>
+          </Pressable>
+          <Pressable onPress={yeniSohbet} hitSlop={8} accessibilityLabel="Yeni sohbet">
+            <Ionicons name="create-outline" size={23} color={renk.murekkep} />
+          </Pressable>
+          <Pressable onPress={() => navigation.navigate('Ayarlar')} hitSlop={8} accessibilityLabel="Ayarlar">
+            <Ionicons name="settings-outline" size={22} color={renk.murekkep} />
+          </Pressable>
+        </View>
+      ),
+    });
+  });
+
+  // ------------------------------------------------------------ tuşlar
+  const siraliKartlar = useMemo(
+    () =>
+      kartlar
+        .map((k, i) => ({ k, i }))
+        .sort((a, b) => (kullanim[b.k.id] || 0) - (kullanim[a.k.id] || 0) || a.i - b.i)
+        .map((x) => x.k),
+    [kartlar, kullanim],
+  );
+
+  function tusSecildi(kart) {
+    const yeni = { ...kullanim, [kart.id]: (kullanim[kart.id] || 0) + 1 };
+    setKullanim(yeni);
+    kullanimKaydet(yeni);
+    if (kart.gonder) {
+      gonder(kart.komut);
+    } else {
+      setMetin(kart.komut);
+      setTimeout(() => girdiRef.current?.focus(), 50);
+    }
+  }
+
+  // ------------------------------------------------------------ sohbet
+  function mesajEkle(mesaj) {
+    setMesajlar((onceki) => [...onceki, { id: String(Date.now()) + Math.random(), zaman: Date.now(), ...mesaj }]);
+  }
+
+  async function yeniSohbet() {
+    if (gorev) return; // görev sürerken sıfırlama yapılmaz
+    try {
+      await api.sohbetiSifirla();
+    } catch {
+      // sunucuya ulaşılamazsa ekranı yine de temizle
+    }
+    setMesajlar([]);
+  }
+
+  async function gonder(hazirMetin) {
+    const yazi = (hazirMetin ?? metin).trim();
+    if (!yazi || gorev) return;
+    if (hazirMetin === undefined) setMetin('');
+    mesajEkle({ tur: 'kullanici', metin: yazi });
+    try {
+      const yeniGorev = await api.mesajGonder(yazi);
+      agHatasi.current = 0;
+      setGorev(yeniGorev);
+      zamanlayici.current = setTimeout(() => sorgula(yeniGorev.task_id), SORGU_ARALIGI);
+    } catch (e) {
+      mesajEkle({ tur: 'hata', metin: e.message });
+    }
+  }
+
+  async function sorgula(gorevId) {
+    if (!ekranAcik.current) return;
+    try {
+      const son = await api.gorev(gorevId);
+      agHatasi.current = 0;
+      if (!ekranAcik.current) return;
+
+      if (son.status === 'completed') {
+        mesajEkle({ tur: 'ajan', metin: son.answer || 'Tamamlandı.', adimlar: son.steps });
+        setGorev(null);
+        return;
+      }
+      if (son.status === 'failed') {
+        mesajEkle({ tur: 'hata', metin: son.error || 'Görev tamamlanamadı.', adimlar: son.steps });
+        titret(Haptics.NotificationFeedbackType.Error);
+        setGorev(null);
+        return;
+      }
+      if (son.pending_approval && son.pending_approval.approval_id !== sonOnayId.current) {
+        sonOnayId.current = son.pending_approval.approval_id;
+        Keyboard.dismiss();
+        titret(Haptics.NotificationFeedbackType.Warning);
+      }
+      setGorev(son);
+    } catch (e) {
+      if (e.status === 401) return; // App.js giriş ekranına döndürür
+      agHatasi.current += 1;
+      if (agHatasi.current >= EN_FAZLA_AG_HATASI) {
+        mesajEkle({ tur: 'hata', metin: 'Sunucuyla bağlantı koptu. ' + e.message });
+        setGorev(null);
+        return;
+      }
+    }
+    zamanlayici.current = setTimeout(() => sorgula(gorevId), SORGU_ARALIGI);
+  }
+
+  async function kararVer(onayla) {
+    if (!gorev?.pending_approval) return;
+    setKararGonderiliyor(true);
+    try {
+      await api.kararVer(gorev.pending_approval.approval_id, onayla);
+      setGorev({ ...gorev, pending_approval: null, phase: onayla ? 'Onaylandı, çalıştırılıyor…' : 'Reddedildi' });
+    } catch (e) {
+      mesajEkle({ tur: 'hata', metin: e.message });
+    } finally {
+      setKararGonderiliyor(false);
+    }
+  }
+
+  // ------------------------------------------------------------ görünüm
+  const bosEkran = (
+    <View style={styles.bos}>
+      <Text style={styles.bosBaslik}>Bilgisayarın hazır.</Text>
+      <Text style={styles.bosAlt}>
+        Ne yapmamı istediğini yaz ya da aşağıdaki tuşlardan birine dokun. Riskli işlemlerden önce sana sorarım.
+      </Text>
+    </View>
+  );
+
+  const gonderilebilir = metin.trim().length > 0 && !gorev;
+  const tuslarGorunur = metin.trim().length === 0;
+
+  return (
+    <KlavyeAlani style={styles.kap} ustBosluk={basligiYukseklik}>
+      <FlatList
+        ref={listeRef}
+        style={styles.liste}
+        contentContainerStyle={[styles.listeIcerik, mesajlar.length === 0 && !gorev && styles.listeBos]}
+        data={mesajlar}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <MesajBalonu mesaj={item} />}
+        onContentSizeChange={() => listeRef.current?.scrollToEnd({ animated: true })}
+        keyboardShouldPersistTaps="handled"
+        ListEmptyComponent={gorev ? null : bosEkran}
+        ListFooterComponent={gorev && !gorev.pending_approval ? <DurumGostergesi gorev={gorev} /> : null}
+      />
+
+      {gorev?.pending_approval && (
+        <OnayKarti
+          key={gorev.pending_approval.approval_id}
+          onay={gorev.pending_approval}
+          bekliyor={kararGonderiliyor}
+          onKarar={kararVer}
+        />
+      )}
+
+      <View style={[styles.alt, { paddingBottom: klavyeAcik ? 8 : Math.max(kenar.bottom, 8) }]}>
+        {tuslarGorunur && !gorev?.pending_approval && (
+          <HizliTuslar kartlar={siraliKartlar} pasif={!!gorev} onSec={tusSecildi} />
+        )}
+        <View style={styles.yazmaSatiri}>
+          <TextInput
+            ref={girdiRef}
+            style={styles.girdi}
+            value={metin}
+            onChangeText={setMetin}
+            placeholder={gorev ? 'Ajan çalışıyor…' : 'Bilgisayarına bir şey söyle'}
+            placeholderTextColor={renk.soluk}
+            editable={!gorev}
+            multiline
+            maxLength={2000}
+          />
+          <Pressable
+            style={({ pressed }) => [styles.gonder, !gonderilebilir && styles.gonderPasif, pressed && styles.gonderBasili]}
+            onPress={() => gonder()}
+            disabled={!gonderilebilir}
+            accessibilityLabel="Gönder"
+          >
+            <Ionicons name="arrow-up" size={22} color="#fff" />
+          </Pressable>
+        </View>
+      </View>
+    </KlavyeAlani>
+  );
+}
+
+const styles = StyleSheet.create({
+  kap: { flex: 1, backgroundColor: renk.zemin },
+  liste: { flex: 1 },
+  listeIcerik: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 },
+  listeBos: { flexGrow: 1, justifyContent: 'flex-end' },
+
+  bos: { paddingBottom: 12, gap: 8 },
+  bosBaslik: { fontSize: 30, lineHeight: 36, fontWeight: '700', color: renk.murekkep, letterSpacing: -0.5 },
+  bosAlt: { fontSize: 15, lineHeight: 22, color: renk.soluk, maxWidth: 320 },
+
+  baslikSag: { flexDirection: 'row', alignItems: 'center', gap: 16, marginRight: 4 },
+  durumHap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: renk.yuzey,
+    borderWidth: 1,
+    borderColor: renk.cizgi,
+    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    maxWidth: 140,
+  },
+  durumNokta: { width: 8, height: 8, borderRadius: 4 },
+  durumYazi: { fontSize: 12.5, color: renk.murekkep, fontWeight: '500', flexShrink: 1 },
+
+  alt: { backgroundColor: renk.zemin, borderTopWidth: 1, borderTopColor: renk.cizgi },
+  yazmaSatiri: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingTop: 10 },
+  girdi: {
+    flex: 1,
+    minHeight: 46,
+    maxHeight: 120,
+    borderWidth: 1,
+    borderColor: renk.cizgi,
+    borderRadius: yaricap.buyuk + 3,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 12,
+    fontSize: 16,
+    color: renk.murekkep,
+    backgroundColor: renk.yuzey,
+  },
+  gonder: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: renk.kobalt,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderBottomWidth: 3,
+    borderBottomColor: renk.kobaltKoyu,
+  },
+  gonderBasili: { borderBottomWidth: 1, marginTop: 2 },
+  gonderPasif: { backgroundColor: renk.tusKenar, borderBottomColor: renk.tusKenar },
+});

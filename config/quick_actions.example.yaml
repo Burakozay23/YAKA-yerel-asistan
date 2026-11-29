@@ -1,0 +1,92 @@
+# Sohbet ekranının altındaki kaydırmalı hızlı eylem kartları.
+#
+# Bu dosyayı "quick_actions.yaml" adıyla kopyalayıp düzenleyebilirsin; telefona yeni
+# sürüm kurmaya gerek yok, backend'i yeniden başlatıp uygulamada sohbeti yenilemen yeterli.
+# Telefonda sık kullandığın kartlar otomatik olarak öne gelir.
+#
+#   etiket : Kartta yazan kısa ad (en fazla 24 karakter)
+#   ikon   : Ionicons simge adı (https://icons.expo.fyi → "Ionicons") veya bir emoji
+#   komut  : Karta dokununca gönderilecek cümle
+#   gonder : true  → komut hemen gönderilir
+#            false → komut yazı kutusuna yazılır, sen tamamlayıp gönderirsin ("Not al: ...")
+#   arac   : (isteğe bağlı) Bu araç kapalıysa veya yoksa kart gizlenir
+
+# applications.yaml'daki her uygulama için otomatik "<Uygulama> aç" kartı
+otomatik_uygulama_kartlari: true
+
+kartlar:
+  - etiket: Oynat / Duraklat
+    ikon: play-outline
+    komut: "Müziği duraklat ya da devam ettir"
+    arac: medya_kontrol
+
+  - etiket: Sonraki şarkı
+    ikon: play-skip-forward-outline
+    komut: "Sonraki şarkıya geç"
+    arac: medya_kontrol
+
+  - etiket: Sesi kıs
+    ikon: volume-low-outline
+    komut: "Sesi 10 azalt"
+    arac: ses_seviyesi_ayarla
+
+  - etiket: Sesi aç
+    ikon: volume-high-outline
+    komut: "Sesi 10 artır"
+    arac: ses_seviyesi_ayarla
+
+  - etiket: Oyun başlat
+    ikon: game-controller-outline
+    komut: "Şu oyunu başlat: "
+    gonder: false
+    arac: oyun_baslat
+
+  - etiket: Ekranı kilitle
+    ikon: lock-closed-outline
+    komut: "Bilgisayarı kilitle"
+    arac: ekrani_kilitle
+
+  - etiket: Açık uygulamalar
+    ikon: layers-outline
+    komut: "Bilgisayarda hangi uygulamalar açık?"
+    arac: acik_pencereleri_listele
+
+  - etiket: Kaynaklar
+    ikon: speedometer-outline
+    komut: "Bilgisayar ne durumda? İşlemci, RAM ve pil"
+    arac: kaynak_kullanimi
+
+  - etiket: YouTube'da aç
+    ikon: logo-youtube
+    komut: "YouTube'da şunu aç: "
+    gonder: false
+    arac: webde_ara
+
+  - etiket: Panoya gönder
+    ikon: clipboard-outline
+    komut: "Şunu bilgisayarımın panosuna kopyala: "
+    gonder: false
+    arac: panoya_kopyala
+
+  - etiket: Bilgisayara mesaj
+    ikon: chatbox-ellipses-outline
+    komut: "Bilgisayarda şu mesajı göster: "
+    gonder: false
+    arac: bildirim_goster
+
+  - etiket: Hatırlat
+    ikon: alarm-outline
+    komut: "Bana hatırlat: "
+    gonder: false
+    arac: notlar__hatirlatici_ekle
+
+  - etiket: Not al
+    ikon: create-outline
+    komut: "Not al: "
+    gonder: false
+    arac: notlar__not_olustur
+
+  - etiket: Notlarım
+    ikon: document-text-outline
+    komut: "Notlarımı listele"
+    arac: notlar__notlari_listele

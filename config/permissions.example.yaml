@@ -1,0 +1,34 @@
+# Dosya araçlarının erişebileceği klasörler.
+# (Dosya araçları varsayılan olarak kapalıdır; açmak için config/tools.yaml'a bak.)
+#
+# Bu dosyayı "permissions.yaml" adıyla kopyalayıp düzenle.
+# Bu listenin dışındaki hiçbir klasöre erişilemez.
+#
+#   path    : Klasörün yolu. Kullanıcı adını yazmana gerek yok:
+#             {home} veya ~  → kullanıcı klasörün (ör. C:/Users/<ad>)
+#             %USERPROFILE%, %LOCALAPPDATA% gibi Windows ortam değişkenleri de çalışır.
+#   ad      : Kısa ad. Telefondan "Notlar klasöründeki alisveris.md" dediğinde model
+#             "Notlar/alisveris.md" yazabilir; yolu bilmesine gerek kalmaz.
+#   mode    : read_only (sadece okuma) | read_write (okuma + oluşturma/silme)
+#   default : true ise adı verilmeyen göreli yollar ("rapor.txt") bu klasöre göre çözülür
+
+allowed_roots:
+  - path: "{home}/AjanTest"
+    ad: AjanTest
+    mode: read_write
+    default: true
+
+  # Not sunucusunun klasörü (notlar .md dosyası olarak burada durur)
+  - path: "{home}/AjanNotlari"
+    ad: Notlar
+    mode: read_write
+
+  # - path: "{home}/Downloads"
+  #   ad: İndirilenler
+  #   mode: read_only
+
+limits:
+  max_read_bytes: 200000       # dosya_oku ile modele gönderilecek en fazla bayt
+  max_write_bytes: 200000      # dosya_olustur ile yazılabilecek en fazla bayt
+  max_search_results: 50
+  blocked_extensions: [.exe, .bat, .cmd, .ps1, .vbs, .dll, .msi, .lnk, .reg]

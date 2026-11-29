@@ -1,0 +1,29 @@
+# Yerel araçların açılıp kapatılması ve risk ayarları.
+#
+# Burada adı geçmeyen araçlar kodda tanımlı varsayılanlarla çalışır.
+#
+#   enabled          : true / false. Boş bırakılırsa aracın koddaki varsayılanı geçerli olur.
+#   risk             : OKUMA | DUSUK | ORTA | YUKSEK  (YUKSEK = telefondan onay şart)
+#   require_approval : true ise risk ne olursa olsun onay ister
+#                      (false, YUKSEK riskli bir aracın onayını KALDIRAMAZ)
+#   etiket           : Telefonda gösterilen Türkçe açıklamayı değiştirmek için
+#   description_override : Modele gösterilen açıklamayı değiştirmek için (deney amaçlı)
+
+tools:
+  # ---------------------------------------------------------------- dosya araçları
+  # Telefondan dosya oluşturup silmek gerçek kullanımda pek yapılmadığı için bu araçlar
+  # VARSAYILAN OLARAK KAPALI. Açmak için ilgili satırın başındaki # işaretini kaldır.
+  # klasor_listele: { enabled: true }
+  # dosya_ara:      { enabled: true }
+  # dosya_oku:      { enabled: true }
+  # dosya_bilgisi:  { enabled: true }
+  # dosya_olustur:  { enabled: true }
+  # dosya_sil:      { enabled: true }
+
+  # ---------------------------------------------------------------- örnekler
+  # Bilgisayarı uzaktan kapatmayı hiç istemiyorsan:
+  # kapatma_zamanla: { enabled: false }
+  # uyku_moduna_al:  { enabled: false }
+  #
+  # Uygulama açmada da her seferinde onay istemek istersen:
+  # uygulama_ac: { require_approval: true }

@@ -1,0 +1,24 @@
+# ---------------- Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# ---------------- Gizli ve kişisel dosyalar (GitHub'a GİTMEZ)
+backend/.env
+backend/data/
+backend/logs/
+# Kişisel config dosyaları (yalnızca *.example.yaml repoda kalır)
+config/*.yaml
+!config/*.example.yaml
+
+# ---------------- Node / Expo
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+
+# ---------------- Editör / sistem
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
