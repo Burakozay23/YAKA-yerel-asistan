@@ -4,20 +4,20 @@
 
 **Bilgisayarını telefondan Türkçe komutlarla yönet. Yapay zekâ tamamen senin bilgisayarında çalışır.**
 
-!\[Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python\&logoColor=white)
-!\[FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi\&logoColor=white)
-!\[Expo](https://img.shields.io/badge/Expo-SDK%2054-000020?logo=expo\&logoColor=white)
-!\[Ollama](https://img.shields.io/badge/Ollama-yerel%20LLM-black?logo=ollama\&logoColor=white)
-!\[MCP](https://img.shields.io/badge/MCP-2.x-6E56CF)
-!\[License](https://img.shields.io/badge/lisans-MIT-green)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Expo](https://img.shields.io/badge/Expo-SDK%2054-000020?logo=expo&logoColor=white)
+![Ollama](https://img.shields.io/badge/Ollama-yerel%20LLM-black?logo=ollama&logoColor=white)
+![MCP](https://img.shields.io/badge/MCP-2.x-6E56CF)
+![License](https://img.shields.io/badge/lisans-MIT-green)
 
 </div>
 
 Telefondan *"Şarkıyı geç"*, *"Counter-Strike 2'yi başlat"*, *"Bilgisayarı kilitle"* ya da *"20 dakika sonra çamaşırı hatırlat"* yazarsın; bilgisayar yapar.
 
-* Komutu yerel bir LLM (Ollama) anlar ve tanımlı araçlardan doğru olanı seçer (**tool calling**).
-* Riskli işlemler telefondan onaylanmadan yapılmaz.
-* Bulut yok, ücretli API yok. Sistem yalnızca yerel ağda çalışır.
+- Komutu yerel bir LLM (Ollama) anlar ve tanımlı araçlardan doğru olanı seçer (**tool calling**).
+- Riskli işlemler telefondan onaylanmadan yapılmaz.
+- Bulut yok, ücretli API yok. Sistem yalnızca yerel ağda çalışır.
 
 <!--
 <p align="center">
@@ -25,130 +25,124 @@ Telefondan *"Şarkıyı geç"*, *"Counter-Strike 2'yi başlat"*, *"Bilgisayarı 
   <img src="docs/gorseller/sohbet.png" width="230">
   <img src="docs/gorseller/onay.png" width="230">
 </p>
+-->
 
 ## Özellikler
 
-* **Medya ve ses:** oynat/duraklat, sonraki şarkı, ses düzeyi, sessize alma
-* **Steam:** yüklü oyunları bulur ve uzaktan başlatır
-* **Uygulamalar:** aç, kapat, zorla kapat, açık olanları listele
-* **Ekran ve güç:** kilitle, bilgisayara mesaj göster, uyku, zamanlanmış kapatma
-* **Web ve pano:** site aç, YouTube veya Google'da ara, telefondan panoya metin gönder
-* **Notlar (MCP):** not, görev ve hatırlatıcı; hatırlatıcının zamanı gelince bilgisayarda bildirim çıkar
-* **Araç seçici:** her mesajda modele sadece ilgili araçları gösterir, 8 GB VRAM'de hızlı kalır
-* **Genişletilebilir:** uygulama, araç ve MCP sunucusu eklemek için YAML dosyasını düzenlemen yeterli
+- **Medya ve ses:** oynat/duraklat, sonraki şarkı, ses düzeyi, sessize alma
+- **Steam:** yüklü oyunları bulur ve uzaktan başlatır
+- **Uygulamalar:** aç, kapat, zorla kapat, açık olanları listele
+- **Ekran ve güç:** kilitle, bilgisayara mesaj göster, uyku, zamanlanmış kapatma
+- **Web ve pano:** site aç, YouTube veya Google'da ara, telefondan panoya metin gönder
+- **Notlar (MCP):** not, görev ve hatırlatıcı; hatırlatıcının zamanı gelince bilgisayarda bildirim çıkar
+- **Araç seçici:** her mesajda modele sadece ilgili araçları gösterir, 8 GB VRAM'de hızlı kalır
+- **Genişletilebilir:** uygulama, araç ve MCP sunucusu eklemek için YAML dosyasını düzenlemen yeterli
 
 ## Nasıl çalışır
 
 ```mermaid
 flowchart LR
-    P\["📱 Telefon (Expo)"] -- "yerel ağ" --> API\["FastAPI"]
-    API --> A\["Ajan"] <--> O\["Ollama"]
-    A --> G\["Doğrulama → İzin"]
-    G -- "riskli" --> ONAY\["📱 Onay"]
-    G --> T\["Araçlar / MCP"]
+    P["📱 Telefon (Expo)"] -- "yerel ağ" --> API["FastAPI"]
+    API --> A["Ajan"] <--> O["Ollama"]
+    A --> G["Doğrulama → İzin"]
+    G -- "riskli" --> ONAY["📱 Onay"]
+    G --> T["Araçlar / MCP"]
 ```
 
 ## Gereksinimler
 
-* Windows 10/11, NVIDIA ekran kartı (8 GB VRAM önerilir)
-* Python 3.12, Node.js LTS, Git, [Ollama](https://ollama.com/download)
-* Android telefonda [Expo Go](https://expo.dev/go) (SDK 54)
+- Windows 10/11, NVIDIA ekran kartı (8 GB VRAM önerilir)
+- Python 3.12, Node.js LTS, Git, [Ollama](https://ollama.com/download)
+- Android telefonda [Expo Go](https://expo.dev/go) (SDK 54)
 
 ## Kurulum
 
 **1. Modelleri indir**
-
 ```powershell
 ollama pull qwen3:8b
 ollama pull qwen3-embedding:0.6b
 ```
 
 **2. Projeyi indir ve ayar dosyalarını oluştur**
-
 ```powershell
 git clone https://github.com/Burakozay23/yerel-ai-ajan.git
 cd yerel-ai-ajan
-Get-ChildItem config\\\*.example.yaml | ForEach-Object { Copy-Item $\_ ($\_.FullName -replace '\\.example','') }
-Copy-Item backend\\.env.example backend\\.env
+Get-ChildItem config\*.example.yaml | ForEach-Object { Copy-Item $_ ($_.FullName -replace '\.example','') }
+Copy-Item backend\.env.example backend\.env
 ```
 
 **3. Backend**
-
 ```powershell
 cd backend
 py -3.12 -m venv .venv
-.\\.venv\\Scripts\\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-python -m scripts.set\_password    # telefonda gireceğin şifre
+python -m scripts.set_password    # telefonda gireceğin şifre
 python -m app
 ```
 
 **4. Ağ ayarı** (Yönetici PowerShell, bir kere yapılır)
 
 Telefon ve bilgisayar aynı Wi-Fi'da ya da telefonun hotspot'unda olmalı. Ağ profilini **Özel** yap: Ayarlar → Ağ ve İnternet → Wi-Fi → Özellikler. Sonra:
-
 ```powershell
 New-NetFirewallRule -DisplayName "Yerel AI Ajan (8000)" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow -Profile Private -RemoteAddress LocalSubnet
 New-NetFirewallRule -DisplayName "Expo Metro (8081)"   -Direction Inbound -Protocol TCP -LocalPort 8081 -Action Allow -Profile Private -RemoteAddress LocalSubnet
 ```
 
 **5. Mobil uygulama** (yeni bir pencerede)
-
 ```powershell
 cd mobile
 npm install
 npx expo start
 ```
-
 QR kodu Expo Go ile okut. Uygulama bilgisayarı kendisi bulur; sen sadece şifreni girersin.
 
 ## Yapılandırma
 
 Ayar dosyalarının hepsi `config/` klasöründe. Değişiklikten sonra backend'i yeniden başlat.
 
-|Dosya|İçerik|
-|-|-|
-|`applications.yaml`|Onaysız açılabilen uygulamalar|
-|`tools.yaml`|Araçları açma/kapama, risk ve onay ayarları|
-|`permissions.yaml`|Dosya araçlarının erişebileceği klasörler|
-|`mcp\_servers.yaml`|MCP sunucuları|
-|`quick\_actions.yaml`|Telefondaki hızlı tuşlar|
-|`backend/.env`|Port, model, oturum süresi|
+| Dosya | İçerik |
+|---|---|
+| `applications.yaml` | Onaysız açılabilen uygulamalar |
+| `tools.yaml` | Araçları açma/kapama, risk ve onay ayarları |
+| `permissions.yaml` | Dosya araçlarının erişebileceği klasörler |
+| `mcp_servers.yaml` | MCP sunucuları |
+| `quick_actions.yaml` | Telefondaki hızlı tuşlar |
+| `backend/.env` | Port, model, oturum süresi |
 
-* Kişisel kopyalar `.gitignore`'da, yani GitHub'a gitmez.
-* Yollarda kullanıcı adı yerine `{home}` veya `%LOCALAPPDATA%` yazabilirsin.
-* Dosya araçları varsayılan olarak kapalı; `tools.yaml` üzerinden açılır.
+- Kişisel kopyalar `.gitignore`'da, yani GitHub'a gitmez.
+- Yollarda kullanıcı adı yerine `{home}` veya `%LOCALAPPDATA%` yazabilirsin.
+- Dosya araçları varsayılan olarak kapalı; `tools.yaml` üzerinden açılır.
 
 ## Güvenlik
 
-* Sunucu internete açılmaz. Firewall kuralı yalnızca Özel ağa ve aynı alt ağa izin verir. Ollama sadece `127.0.0.1` üzerinden erişilebilir.
-* Şifre Argon2 ile hash'lenir. Giriş denemeleri sınırlıdır. Telefon token saklamaz, şifre her açılışta sorulur.
-* Model yalnızca tanımlı araçları çağırabilir; komut satırına erişimi yoktur.
-* Riskli işlemler (zorla kapatma, uyku, kapatma, silme) telefondan onay ister. Onay tam parametrelere bağlıdır ve 120 saniye geçerlidir.
+- Sunucu internete açılmaz. Firewall kuralı yalnızca Özel ağa ve aynı alt ağa izin verir. Ollama sadece `127.0.0.1` üzerinden erişilebilir.
+- Şifre Argon2 ile hash'lenir. Giriş denemeleri sınırlıdır. Telefon token saklamaz, şifre her açılışta sorulur.
+- Model yalnızca tanımlı araçları çağırabilir; komut satırına erişimi yoktur.
+- Riskli işlemler (zorla kapatma, uyku, kapatma, silme) telefondan onay ister. Onay tam parametrelere bağlıdır ve 120 saniye geçerlidir.
 
 ## Testler ve değerlendirme
 
 ```powershell
 cd backend
 python -m pytest                                  # birim ve entegrasyon testleri
-python -m evaluation.run\_eval --models qwen3:8b   # tool seçimi doğruluğu (73 Türkçe senaryo)
+python -m evaluation.run_eval --models qwen3:8b   # tool seçimi doğruluğu (73 Türkçe senaryo)
 ```
 
 ## Sorun giderme
 
-|Belirti|Çözüm|
-|-|-|
-|Telefon sunucuya ulaşamıyor|Aynı ağda mısınız? Ağ profili Özel mi? Firewall kuralı eklendi mi? Telefon tarayıcısında `http://<IP>:8000/api/health` açılıyor mu?|
-|Ev Wi-Fi'ında bağlanmıyor|Modemde misafir ağı veya istemci yalıtımı açık olabilir; hotspot ile dene.|
-|"Project is incompatible with this version of Expo Go"|[expo.dev/go](https://expo.dev/go) adresinden SDK 54 sürümünü kur.|
-|"Model çalışmıyor"|Ollama'yı aç; `ollama list` ile modelin indiğini kontrol et.|
-|Cevaplar yavaş|`ollama ps` çıktısında `100% GPU` görünmeli. Laptopu şarja tak.|
-|`Activate.ps1` çalışmıyor|`Set-ExecutionPolicy RemoteSigned -Scope CurrentUser`|
-|Şifreyi unuttum|`python -m scripts.set\_password`|
+| Belirti | Çözüm |
+|---|---|
+| Telefon sunucuya ulaşamıyor | Aynı ağda mısınız? Ağ profili Özel mi? Firewall kuralı eklendi mi? Telefon tarayıcısında `http://<IP>:8000/api/health` açılıyor mu? |
+| Ev Wi-Fi'ında bağlanmıyor | Modemde misafir ağı veya istemci yalıtımı açık olabilir; hotspot ile dene. |
+| "Project is incompatible with this version of Expo Go" | [expo.dev/go](https://expo.dev/go) adresinden SDK 54 sürümünü kur. |
+| "Model çalışmıyor" | Ollama'yı aç; `ollama list` ile modelin indiğini kontrol et. |
+| Cevaplar yavaş | `ollama ps` çıktısında `100% GPU` görünmeli. Laptopu şarja tak. |
+| `Activate.ps1` çalışmıyor | `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser` |
+| Şifreyi unuttum | `python -m scripts.set_password` |
 
 Loglar: `backend/logs/app.log`
 
 ## Lisans
 
 [MIT](LICENSE)
-
