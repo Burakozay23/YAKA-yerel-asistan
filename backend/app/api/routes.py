@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import asyncio
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
 from pydantic import BaseModel, Field
 
 from app.api.deps import get_container, require_auth
 from app.auth.service import AuthError, LockedError, PasswordNotSetError
 from app.container import Container
 from app.security.approvals import ApprovalError
+from app.stt import SesHatasi
+from app.stt.service import EN_FAZLA_BAYT
 
 router = APIRouter(prefix="/api")
 
@@ -18,7 +20,6 @@ router = APIRouter(prefix="/api")
 _background: set[asyncio.Task] = set()
 
 
-# ------------------------------------------------------------------ modeller
 class LoginRequest(BaseModel):
     password: str = Field(..., min_length=1, max_length=256)
 
@@ -36,7 +37,6 @@ class DecisionRequest(BaseModel):
     decision: str = Field(..., pattern="^(approve|reject)$")
 
 
-# ------------------------------------------------------------------ genel
 @router.get("/health")
 async def health() -> dict:
     """Kimlik doğrulama gerektirmez; sadece sunucunun ayakta olduğunu ve bu projenin sunucusu
@@ -44,7 +44,6 @@ async def health() -> dict:
     return {"status": "ok", "uygulama": "yerel-ai-ajan"}
 
 
-# ------------------------------------------------------------------ auth
 @router.post("/auth/login")
 async def login(body: LoginRequest, request: Request, c: Container = Depends(get_container)) -> dict:
     client = request.client.host if request.client else "?"
@@ -81,7 +80,6 @@ async def change_password(body: ChangePasswordRequest, _: str = Depends(require_
     return {"ok": True, "message": "Şifre değişti. Tüm cihazlarda yeniden giriş yapın."}
 
 
-# ------------------------------------------------------------------ sohbet / görevler
 @router.post("/chat")
 async def chat(body: ChatRequest, _: str = Depends(require_auth), c: Container = Depends(get_container)) -> dict:
     if c.tasks.active() is not None:
@@ -117,7 +115,6 @@ async def reset_conversation(_: str = Depends(require_auth), c: Container = Depe
     return {"ok": True}
 
 
-# ------------------------------------------------------------------ bilgi
 @router.get("/tools")
 async def list_tools(_: str = Depends(require_auth), c: Container = Depends(get_container)) -> dict:
     return {
@@ -131,10 +128,7 @@ async def list_tools(_: str = Depends(require_auth), c: Container = Depends(get_
 
 @router.get("/quick-actions")
 async def quick_actions(_: str = Depends(require_auth), c: Container = Depends(get_container)) -> dict:
-    """Sohbet ekranındaki hızlı eylem kartları (config/quick_actions.yaml).
-
-    Aracı aktif olmayan kartlar gizlenir (ör. MCP sunucusu bağlanamadıysa not kartları görünmez).
-    """
+    """Hızlı eylem kartları; aracı aktif olmayan kartlar gizlenir."""
     cfg = c.config.quick_actions
     cards: list[dict] = []
     if cfg.otomatik_uygulama_kartlari and c.registry.get("uygulama_ac") is not None:
@@ -168,4 +162,25 @@ async def server_status(_: str = Depends(require_auth), c: Container = Depends(g
         "mcp": c.mcp.status if c.mcp else {},
         "sohbet_gecmisi": c.conversation.enabled,
         "arac_secici": c.router.durum() if c.router else None,
+        "ses": c.stt.durum() if c.stt else None,
     }
+
+
+@router.post("/stt")
+async def speech_to_text(dosya: UploadFile = File(...), _: str = Depends(require_auth),
+                         c: Container = Depends(get_container)) -> dict:
+    """Sesi yazıya çevirir; metin telefonda yazı kutusuna konur, otomatik gönderilmez."""
+    if c.stt is None or not c.stt.acik:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Sesli komut kapalı.")
+    if not c.stt.hazir:
+        neden = ("Ses modeli yükleniyor, birkaç saniye sonra tekrar dene." if c.stt.yukleniyor
+                 else f"Sesli komut hazır değil: {c.stt.hata or 'bilinmeyen neden'}")
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, neden)
+    veri = await dosya.read(EN_FAZLA_BAYT + 1)
+    if len(veri) > EN_FAZLA_BAYT:
+        raise HTTPException(413, "Ses kaydı çok büyük.")
+    try:
+        sonuc = await c.stt.cevir(veri)
+    except SesHatasi as exc:
+        raise HTTPException(422, str(exc))
+    return {"metin": sonuc.metin, "ses_sn": sonuc.ses_sn, "sure_sn": sonuc.sure_sn}

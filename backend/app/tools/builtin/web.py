@@ -1,8 +1,4 @@
-"""Web araçları: bilgisayarın tarayıcısında bir site veya arama açma.
-
-Ajan internete kendisi bağlanmaz; sadece bilgisayardaki varsayılan tarayıcıda sayfayı açar.
-Senaryo: "Bilgisayarda YouTube'da lo-fi müzik aç", "maç yayınının sitesini aç".
-"""
+"""Varsayılan tarayıcıda site veya arama açma."""
 
 from __future__ import annotations
 

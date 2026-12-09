@@ -1,8 +1,4 @@
-"""Ekran ve güç araçları: ekran kilidi, bilgisayara mesaj, uyku, zamanlanmış kapatma.
-
-Senaryo: Bilgisayarı açık unutup çıktın → kilitle; evdekilere ekrandan mesaj bırak;
-gece uzaktan kapat.
-"""
+"""Ekran ve güç araçları: kilit, bildirim, uyku, zamanlanmış kapatma."""
 
 from __future__ import annotations
 

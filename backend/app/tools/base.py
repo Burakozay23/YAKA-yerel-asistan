@@ -1,8 +1,4 @@
-"""Araç sisteminin ortak tipleri.
-
-Yerel araçlar ve MCP araçları aynı :class:`ToolSpec` arayüzüyle temsil edilir.
-Böylece ajan döngüsü ve izin katmanı, bir aracın nereden geldiğini bilmek zorunda kalmaz.
-"""
+"""Yerel ve MCP araçlarının ortak tipleri."""
 
 from __future__ import annotations
 
@@ -42,12 +38,9 @@ class ParamError(Exception):
 
 
 class UygulamaAdi(str):
-    """Parametre tipi işareti: kullanıcının söylediği uygulama adı (serbest metin).
+    """Uygulama adı parametresi (serbest metin).
 
-    Registry şema üretirken parametre açıklamasının sonuna ``applications.yaml``'daki bilinen
-    uygulamaların listesini ekler. Adın hangi uygulamaya karşılık geldiğine kod karar verir
-    (bkz. :mod:`app.tools.eslestir`); eşleşmezse model "bulunamadı" hatası ve öneriler alır.
-    """
+    Şema üretilirken açıklamaya bilinen uygulamaların listesi eklenir; eşleştirmeyi kod yapar."""
 
 
 @dataclass

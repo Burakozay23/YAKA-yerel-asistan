@@ -106,7 +106,6 @@ def test_missing_app_binary_gives_clear_error(registry):
         run(registry, "uygulama_ac", uygulama="olmayan")
 
 
-# ------------------------------------------------------------------ normal kapatma doğrulaması
 import subprocess as _sp
 
 from app.tools import pencere

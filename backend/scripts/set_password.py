@@ -1,11 +1,4 @@
-"""Erişim şifresini ilk kez belirler veya değiştirir.
-
-Kullanım (backend klasöründe, sanal ortam açıkken):
-    python -m scripts.set_password
-
-Şifre ekrana yazılmaz, Argon2 hash'i olarak veritabanına kaydedilir.
-Şifre değişince telefondaki tüm oturumlar kapanır.
-"""
+"""Erişim şifresini belirler veya değiştirir: ``python -m scripts.set_password``"""
 
 from __future__ import annotations
 

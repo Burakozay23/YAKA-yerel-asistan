@@ -41,7 +41,6 @@ def wait_task(client, headers, task_id, until=("completed", "failed"), timeout=1
     raise AssertionError(f"Görev beklenen duruma gelmedi: {data}")
 
 
-# ------------------------------------------------------------------ auth
 def test_health_is_public(client):
     assert client.get("/api/health").json() == {"status": "ok", "uygulama": "yerel-ai-ajan"}
 
@@ -87,7 +86,6 @@ def test_change_password_invalidates_sessions(client):
     assert client.post("/api/auth/login", json={"password": "yeni-sifre-123"}).status_code == 200
 
 
-# ------------------------------------------------------------------ ajan
 def test_direct_answer_without_tools(client, llm):
     headers = login(client)
     llm.queue(answer("Merhaba! Size nasıl yardımcı olabilirim?"))

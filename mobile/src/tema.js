@@ -1,6 +1,4 @@
-// Uygulamanın renkleri ve ölçüleri tek yerde durur.
-// Fikir: telefon, bilgisayarın uzaktan kumandası. Hızlı eylemler klavye tuşu (keycap) gibi;
-// geri kalan her şey sade ve sakin, dikkat tuşlarda ve onay kartında.
+// Renkler ve ölçüler.
 export const renk = {
   zemin: '#EEF1F4', // ekran arka planı (soğuk açık gri)
   yuzey: '#FFFFFF', // kart / tuş yüzü

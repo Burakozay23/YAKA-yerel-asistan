@@ -1,6 +1,4 @@
-// Giriş ekranı.
-// Açılışta bilgisayar (backend) otomatik aranır; bulunursa sadece şifre sorulur.
-// Bulunamazsa adres elle yazılabilir. Şifre her açılışta sorulur.
+// Giriş: bilgisayar otomatik aranır, bulunamazsa adres elle girilir.
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

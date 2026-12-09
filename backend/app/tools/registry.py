@@ -1,20 +1,5 @@
-"""Tool Registry: araçları bulur, docstring'den şema üretir ve isimle erişim sağlar.
-
-Docstring → modelin gördüğü şema dönüşümü şu adımlarla yapılır:
-
-1. ``@arac`` ile işaretlenmiş fonksiyon bulunur (``app/tools/builtin`` altındaki her modül).
-2. Fonksiyon imzası (parametre adları, tip ipuçları, varsayılanlar) okunur.
-3. Google tarzı docstring ayrıştırılır: ilk satır → kısa açıklama, gövde → "ne zaman
-   kullan / kullanma" kuralları, ``Args:`` → her parametrenin açıklaması.
-4. Bu bilgilerle bir Pydantic modeli oluşturulur (tipler, zorunluluk, enum, açıklamalar).
-5. Pydantic modelinden JSON Schema üretilir, sadeleştirilir ve Ollama formatına konur.
-
-Aynı Pydantic modeli, modelden gelen çağrının parametrelerini doğrulamak için de
-kullanılır. Yani modele gösterilen şema ile kabul edilen parametreler her zaman aynıdır.
-
-Risk seviyesi docstring'de değil, dekoratörde ve ``config/tools.yaml``'da tutulur;
-model aracın riskini göremez ve etkileyemez.
-"""
+"""Araç kaydı: ``@arac`` fonksiyonlarını bulur, imza ve docstring'den Pydantic modeli ve
+JSON Schema üretir. Aynı model, gelen parametrelerin doğrulanmasında da kullanılır."""
 
 from __future__ import annotations
 
@@ -38,7 +23,6 @@ log = logging.getLogger(__name__)
 _NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
 
 
-# ------------------------------------------------------------------ dekoratör
 @dataclass
 class _LocalToolDef:
     func: Callable[..., Any]
@@ -71,14 +55,11 @@ def arac(
     Args:
         risk: Varsayılan risk seviyesi (config'te değiştirilebilir).
         kategori: Gruplama için kategori adı (uygulama, sistem, dosya...).
-        etiket: Telefonda gösterilen Türkçe kısa açıklama. Modele GİTMEZ; model docstring'i görür.
-        ornekler: Bu aracı gerektiren birkaç Türkçe kullanıcı cümlesi. Araç seçici, her mesaja
-            en uygun araçları bulurken bunları kullanır. Modele GİTMEZ.
-        onkontrol: Onay istenmeden ÖNCE çalışan kontrol (ör. uygulama gerçekten açık mı, dosya var
-            mı). Sorun varsa ToolError fırlatır; böylece boşuna onay kartı çıkmaz.
+        etiket: Telefonda gösterilen Türkçe kısa açıklama. Modele gitmez; model docstring'i görür.
+        ornekler: Araç seçicinin kullandığı Türkçe örnek cümleler. Modele gitmez.
+        onkontrol: Onaydan önce çalışan kontrol; sorun varsa ToolError fırlatır.
         varsayilan_acik: False ise araç kodda durur ama ``tools.yaml``'da açılmadıkça modele gösterilmez.
-        describe: Onay kartında gösterilecek insan dilindeki açıklamayı üretir.
-            Bu metni LLM değil, kod üretir.
+        describe: Onay kartındaki açıklamayı üretir (modelden değil, koddan).
         assess: Parametreye göre riski yükseltebilen fonksiyon (örn. üzerine yazma).
     """
 
@@ -97,17 +78,13 @@ def arac(
 
 
 def discover_builtin_tools() -> None:
-    """``app.tools.builtin`` paketindeki tüm modülleri içe aktarır (dekoratörler çalışır).
-
-    Yeni bir araç eklemek için o klasöre bir ``.py`` dosyası koymak yeterlidir.
-    """
+    """``app.tools.builtin`` altındaki modülleri içe aktarır; dekoratörler araçları kaydeder."""
     import app.tools.builtin as pkg
 
     for module in pkgutil.iter_modules(pkg.__path__):
         importlib.import_module(f"{pkg.__name__}.{module.name}")
 
 
-# ------------------------------------------------------------------ şema yardımcıları
 def clean_schema(schema: Any) -> Any:
     """Pydantic'in ürettiği şemayı modele uygun hale getirir.
 
@@ -184,7 +161,6 @@ def _format_validation_error(exc: ValidationError) -> list[str]:
     return details
 
 
-# ------------------------------------------------------------------ registry
 class ToolRegistry:
     """Aktif araçların listesi. Hem yerel hem MCP araçlarını tutar."""
 
@@ -192,7 +168,6 @@ class ToolRegistry:
         self._tools: dict[str, ToolSpec] = {}
         self._disabled: dict[str, ToolSpec] = {}
 
-    # -------- oluşturma
     def build_local(self, ctx: ToolContext, tools_config: ToolsConfig) -> None:
         discover_builtin_tools()
         app_keys = sorted(ctx.apps.keys())
@@ -313,7 +288,6 @@ class ToolRegistry:
             enabled=definition.default_enabled,
         )
 
-    # -------- erişim
     def get(self, name: str) -> ToolSpec | None:
         return self._tools.get(name)
 

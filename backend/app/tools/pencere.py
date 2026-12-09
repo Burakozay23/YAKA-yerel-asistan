@@ -1,18 +1,6 @@
-"""Windows pencere yardımcıları (ek paket gerektirmez, ctypes ile user32/dwmapi kullanır).
+"""Windows pencere yardımcıları (ctypes: user32, dwmapi).
 
-Neden gerekli?
-    Bir uygulamayı "normal" kapatmak, penceresine "kapan" (WM_CLOSE) mesajı göndermek demektir;
-    tıpkı sağ üstteki X'e basmak gibi. Windows 11'deki Hesap Makinesi gibi Microsoft Store (UWP)
-    uygulamalarında pencerenin sahibi uygulamanın kendi süreci değil ``ApplicationFrameHost.exe``'dir.
-    Bu yüzden pencereleri kendimiz buluyoruz: süreç kimliği (PID) eşleşen görünür pencereler + içinde
-    o sürecin penceresini barındıran UWP çerçeve pencereleri (``ApplicationFrameWindow``).
-
-    "Görünür" sayılmak için pencere ayrıca gizlenmiş (cloaked) olmamalı: Store uygulamaları
-    kapatıldıktan veya arka plana alındıktan sonra pencereleri görünmez ama "IsWindowVisible" yine
-    doğru döner; DWM'nin "cloaked" bilgisiyle bunları ayıklıyoruz.
-
-Windows dışında bu fonksiyonlar boş liste döner.
-"""
+UWP çerçeve pencereleri ve gizlenmiş (cloaked) pencereler hesaba katılır; Windows dışında boş döner."""
 
 from __future__ import annotations
 

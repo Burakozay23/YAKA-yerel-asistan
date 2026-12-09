@@ -1,12 +1,4 @@
-"""Tool calling denemesi: model GERÇEKTEN native tool calling yapıyor mu?
-
-"Metin üretiyor" demek "araç çağırıyor" demek değildir. Bu script her model için
-birkaç Türkçe komut gönderir ve cevabın Ollama'nın ``tool_calls`` alanında mı
-geldiğine, yoksa aracı düz metin olarak mı yazdığına bakar. Araçlar ÇALIŞTIRILMAZ.
-
-Kullanım:
-    python -m scripts.tool_calling_probe --models qwen3:8b qwen3.5:9b llama3.1:8b
-"""
+"""Modelin native tool calling yapıp yapmadığını kontrol eder (araçlar çalıştırılmaz)."""
 
 from __future__ import annotations
 

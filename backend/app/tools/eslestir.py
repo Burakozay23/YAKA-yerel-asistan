@@ -1,10 +1,4 @@
-"""Kullanıcının söylediği adı (ör. "steam'i", "Counter Strike") aday listesiyle eşleştirme.
-
-Model uygulama/oyun adını serbest metin olarak verir. Burada:
-1. Ad sadeleştirilir: Türkçe karakterler → ASCII, büyük/küçük harf, ek ("'i", "'u") ve noktalama atılır.
-2. Her aday için puan hesaplanır: tam eşleşme > baştan eşleşme > içerme > kelime örtüşmesi.
-3. En yüksek puanı tek bir aday alıyorsa o seçilir; birden fazla aday eşitse belirsizdir.
-"""
+"""Kullanıcının söylediği adı aday listesiyle puanlayarak eşleştirir."""
 
 from __future__ import annotations
 

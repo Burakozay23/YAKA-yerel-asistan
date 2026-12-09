@@ -1,7 +1,4 @@
-"""Oyun araçları: Steam'de yüklü oyunları listeleme ve uzaktan başlatma.
-
-Senaryo: Oyunun açılması uzun sürüyor; masaya geçmeden telefondan başlatırsın.
-"""
+"""Steam oyunlarını listeleme ve başlatma."""
 
 from __future__ import annotations
 

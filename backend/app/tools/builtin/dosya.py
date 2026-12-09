@@ -1,9 +1,5 @@
-"""Dosya araçları. Hepsi :class:`PathGuard` üzerinden yalnızca izinli klasörlerde çalışır.
-
-VARSAYILAN OLARAK KAPALI: Telefondan dosya oluşturup silmek gerçek kullanımda pek yapılmadığı için
-bu araçlar kodda durur ama modele gösterilmez. Açmak için ``config/tools.yaml``'a örn.
-``dosya_oku: {enabled: true}`` yaz ve sunucuyu yeniden başlat.
-"""
+"""Dosya araçları. Varsayılan kapalıdır (``config/tools.yaml`` ile açılır); yalnızca izinli
+klasörlerde çalışır."""
 
 from __future__ import annotations
 
@@ -33,7 +29,6 @@ def _safe_path_text(ctx: ToolContext, raw: str, write: bool = False) -> str:
         return raw
 
 
-# ------------------------------------------------------------------ ön kontroller (onaydan önce)
 def _var_olmali(ctx: ToolContext, params: dict[str, Any]) -> None:
     ctx.guard.resolve(params["yol"], must_exist=True)
 
@@ -48,7 +43,6 @@ def _silinebilir(ctx: ToolContext, params: dict[str, Any]) -> None:
         raise ToolError("Klasör silme desteklenmiyor; yalnızca tek bir dosya silinebilir.")
 
 
-# ------------------------------------------------------------------ okuma araçları
 @arac(ornekler=("AjanTest klasöründe neler var?", "Notlar klasörünü listele"), varsayilan_acik=False, etiket="Bir klasörün içindekileri listeler", risk=Risk.OKUMA, kategori="dosya")
 def klasor_listele(ctx: ToolContext, klasor: str | None = None) -> dict[str, Any]:
     """List the files and subfolders directly inside ONE folder.
@@ -200,7 +194,6 @@ def dosya_bilgisi(ctx: ToolContext, yol: str) -> dict[str, Any]:
     }
 
 
-# ------------------------------------------------------------------ yazma araçları
 def _create_assess(ctx: ToolContext, params: dict[str, Any]) -> Risk:
     """Hedef dosya zaten varsa (üzerine yazma) risk YÜKSEK olur."""
     try:

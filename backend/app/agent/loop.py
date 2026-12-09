@@ -1,19 +1,4 @@
-"""Ajan döngüsü: kullanıcı mesajı → model → araç çağrısı → doğrulama → izin → çalıştırma → model.
-
-Bir mesajın yolculuğu:
-
-1. Sistem promptu + (varsa) kısa geçmiş + kullanıcı mesajı, araç şemalarıyla birlikte modele gider.
-2. Model ya doğrudan cevap verir ya da bir/birkaç ``tool_call`` üretir.
-3. Her çağrı için:
-   a. Araç gerçekten var mı? (yoksa hata modele geri döner)
-   b. Parametreler şemaya uyuyor mu? (Pydantic / JSON Schema doğrulaması)
-   c. İzin katmanı karar verir: izin / onay gerekli / ret.
-   d. Onay gerekiyorsa görev "waiting_approval" olur; telefondan karar beklenir.
-   e. Araç zaman aşımıyla çalıştırılır; sonuç (veya güvenli hata mesajı) modele geri verilir.
-4. Model sonuçlara bakarak Türkçe son cevabı yazar.
-
-Sonsuz döngüye karşı bir mesajda en fazla ``max_tool_calls`` araç çağrısı yapılır.
-"""
+"""Ajan döngüsü: model → araç çağrısı → doğrulama → ön kontrol → izin/onay → çalıştırma → model."""
 
 from __future__ import annotations
 
@@ -71,7 +56,6 @@ class Agent:
         self.docstring_mode = docstring_mode
         self.router = router
 
-    # ------------------------------------------------------------------ ana döngü
     async def run(self, task: Task) -> None:
         try:
             answer = await self._run(task)
@@ -128,19 +112,16 @@ class Agent:
 
         return "İstek çok fazla adım gerektirdi. Lütfen daha basit parçalara bölün."
 
-    # ------------------------------------------------------------------ tek araç çağrısı
     async def handle_call(self, task: Task, name: str, args: dict[str, Any]) -> dict[str, Any]:
         step = Step(tool=name)
         task.steps.append(step)
         spec = self.registry.get(name)
 
-        # a) araç var mı?
         if spec is None:
             step.status, step.summary = "error", "Bilinmeyen araç"
             self._audit(task, name, "?", args, "-", "ret", "bilinmeyen_arac")
             return {"ok": False, "hata": f"'{name}' adında bir araç yok. Listeden bir araç seç veya araçsız cevap ver."}
 
-        # b) parametre doğrulama
         try:
             params = spec.validate(args)
         except ParamError as exc:
@@ -148,7 +129,7 @@ class Agent:
             self._audit(task, name, spec.source, args, spec.risk.name, "ret", "gecersiz_parametre", error=str(exc))
             return {"ok": False, "hata": "Geçersiz parametre", "ayrinti": exc.details}
 
-        # c) ön kontrol: hedef gerçekten var mı, izin var mı? (boşuna onay kartı çıkmasın)
+        # Onaydan önce: hedef yoksa boşuna onay kartı gösterme.
         if spec.precheck is not None:
             try:
                 spec.precheck(params)
@@ -158,7 +139,6 @@ class Agent:
                 task.actions.append(HistoryAction(tool=name, arguments=params, ok=False, summary=str(exc)))
                 return {"ok": False, "hata": str(exc)}
 
-        # d) izin kararı
         decision = decide(spec, params)
 
         def remember(ok: bool, summary: str) -> None:
@@ -171,7 +151,6 @@ class Agent:
             remember(False, "Araç kullanılamaz")
             return {"ok": False, "hata": "Bu araç şu anda kullanılamaz."}
 
-        # e) onay
         if decision.action is Action.APPROVE:
             approval = self.approvals.create(
                 task_id=task.id,
@@ -201,7 +180,6 @@ class Agent:
         else:
             decision_label = "izin"
 
-        # f) çalıştırma
         task.phase = f"Çalıştırılıyor: {name}"
         step.status = "running"
         started = time.perf_counter()
@@ -235,7 +213,6 @@ class Agent:
             data = {k: v for k, v in data.items() if k != "ozet"}
         return {"ok": True, "sonuc": data}
 
-    # ------------------------------------------------------------------ yardımcı
     def _audit(self, task: Task, tool: str, source: str, params: dict[str, Any], risk: str,
                decision: str, status: str, *, duration: float | None = None, error: str | None = None) -> None:
         try:

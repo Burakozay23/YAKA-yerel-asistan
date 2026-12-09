@@ -1,13 +1,4 @@
-"""Steam'de yüklü oyunları bulma.
-
-Steam her yüklü oyun için kütüphane klasöründe ``steamapps/appmanifest_<appid>.acf`` dosyası tutar.
-Kütüphane klasörlerinin listesi ``steamapps/libraryfolders.vdf`` dosyasındadır. Bu iki dosyadan
-oyunların adlarını ve numaralarını (appid) okuyoruz. Oyun ``steam://rungameid/<appid>`` adresiyle
-başlatılır; Steam kapalıysa önce Steam açılır.
-
-Steam'in yeri kayıt defterinden (HKCU\\Software\\Valve\\Steam → SteamPath) okunur; bulunamazsa
-varsayılan kurulum yerine bakılır.
-"""
+"""Steam kütüphanelerindeki yüklü oyunları (appmanifest dosyaları) bulur."""
 
 from __future__ import annotations
 

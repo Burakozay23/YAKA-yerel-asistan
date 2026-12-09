@@ -1,12 +1,4 @@
-// Bilgisayarı (backend'i) otomatik bulma.
-//
-// Fikir: Uygulama Expo Go'da çalışırken kodunu zaten bilgisayardaki Expo sunucusundan
-// (Metro, port 8081) indiriyor. Yani telefon bilgisayarın IP adresini biliyor. Backend de
-// aynı bilgisayarda 8000 portunda çalıştığı için adresi buradan türetebiliriz.
-// Ağ değişip bilgisayarın IP'si değişse bile, QR'ı okutunca Expo yeni IP'yi verir.
-//
-// Sıra: (1) Expo'nun verdiği IP + 8000, (2) son başarılı adres. İkisi de olmazsa kullanıcı
-// adresi elle yazar.
+// Backend'i otomatik bulma: önce Expo'nun verdiği bilgisayar IP'si (port 8000), sonra son başarılı adres.
 import Constants from 'expo-constants';
 
 import { baglantiTest } from './client';

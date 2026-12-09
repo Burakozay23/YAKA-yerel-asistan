@@ -1,10 +1,4 @@
-// Uygulamanın girişi.
-// Giriş yapılmamışsa sadece Giriş ekranı, yapılmışsa Sohbet ve Ayarlar ekranları gösterilir
-// (Hafta 2'deki koşullu gösterim + Hafta 3'teki native-stack navigasyon).
-//
-// Güvenlik: Oturum token'ı sadece bellekte tutulur, telefona kaydedilmez. Bu yüzden:
-// - Uygulama her açılışta şifre ister.
-// - Uygulama 5 dakikadan uzun arka planda kalırsa oturum kapatılır ve şifre yeniden sorulur.
+// Oturum token'ı sadece bellekte tutulur: her açılışta ve 5 dk arka planda kaldıktan sonra şifre sorulur.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';

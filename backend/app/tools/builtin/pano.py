@@ -1,7 +1,4 @@
-"""Pano (kopyala-yapıştır) araçları: telefon ile bilgisayar arasında metin taşıma.
-
-Senaryo: Telefondaki bir linki bilgisayarda yapıştırmak; bilgisayarda kopyaladığın metni telefona almak.
-"""
+"""Pano (kopyala-yapıştır) araçları."""
 
 from __future__ import annotations
 

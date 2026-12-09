@@ -1,15 +1,6 @@
-"""yerel_notlar: tamamen yerel çalışan küçük bir MCP sunucusu.
+"""yerel_notlar: notlar, görevler ve hatırlatıcılar için yerel MCP sunucusu (stdio).
 
-Notlar, görevler ve hatırlatıcılar ``NOTLAR_DIR`` klasöründe saklanır
-(varsayılan: kullanıcı klasöründe ``AjanNotlari``; Dosya Gezgini'nden açılıp okunabilir):
-- notlar         → ``<baslik>.md`` dosyaları (Not Defteri ile açılabilir)
-- görevler       → ``gorevler.json``
-- hatırlatıcılar → ``hatirlaticilar.json``
-
-İnternet bağlantısı gerektirmez. Ajan bu sunucuya stdio üzerinden bağlanır.
-Hatırlatıcılar: sunucu açık olduğu sürece arka planda her 20 saniyede bir kontrol edilir; zamanı
-gelen hatırlatıcı Windows bildirimi olarak ekranda gösterilir ve "bildirildi" olarak işaretlenir.
-"""
+Veriler ``NOTLAR_DIR`` klasöründe (varsayılan ``~/AjanNotlari``) tutulur."""
 
 from __future__ import annotations
 
@@ -44,7 +35,6 @@ server = MCPServer(
 )
 
 
-# ------------------------------------------------------------------ yardımcılar
 def _ensure_dirs() -> None:
     NOTES_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -97,7 +87,6 @@ def _parse_dt(text: str, fmt: str, label: str) -> datetime:
         raise ToolError(f"{label} biçimi hatalı; beklenen biçim: {fmt.replace('%Y','YYYY').replace('%m','AA').replace('%d','GG').replace('%H','SS').replace('%M','DD')}") from exc
 
 
-# ------------------------------------------------------------------ notlar
 @server.tool()
 def not_olustur(
     baslik: Annotated[str, Field(description="Short title of the note, e.g. 'Alışveriş listesi'.")],
@@ -162,7 +151,6 @@ def not_sil(baslik: Annotated[str, Field(description="Title of the note to delet
     return f"Not silindi: {baslik.strip()}"
 
 
-# ------------------------------------------------------------------ görevler
 @server.tool()
 def gorev_ekle(
     baslik: Annotated[str, Field(description="What needs to be done, e.g. 'Ödevi teslim et'.")],
@@ -219,7 +207,6 @@ def gorev_tamamla(gorev_no: Annotated[int, Field(description="Number of the task
     raise ToolError("Bu numarada bir görev yok.")
 
 
-# ------------------------------------------------------------------ hatırlatıcılar
 @server.tool()
 def hatirlatici_ekle(
     mesaj: Annotated[str, Field(description="What to be reminded of.")],
@@ -263,7 +250,6 @@ def hatirlaticilari_listele(
     )
 
 
-# ------------------------------------------------------------------ hatırlatıcı zamanlayıcısı
 def zamani_gelenler(simdi: datetime, reminders: list[dict], en_eski: timedelta = timedelta(hours=12)) -> list[dict]:
     """Bildirimi gösterilecek hatırlatıcılar: zamanı gelmiş, henüz bildirilmemiş ve çok eskimemiş olanlar."""
     gelenler = []

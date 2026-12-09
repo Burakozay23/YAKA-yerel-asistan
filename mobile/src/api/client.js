@@ -1,8 +1,6 @@
-// Backend ile konuşan tek dosya.
-// - Her isteğe oturum token'ını ekler.
-// - Zaman aşımı uygular (AbortController).
-// - 401 gelirse uygulamayı giriş ekranına döndürür.
-// - Ağ hatalarını anlaşılır Türkçe mesajlara çevirir.
+// Backend istemcisi: token, zaman aşımı, 401 yönlendirmesi ve Türkçe hata mesajları.
+
+import { Platform } from 'react-native';
 
 const VARSAYILAN_ZAMAN_ASIMI = 10000; // ms
 
@@ -21,12 +19,13 @@ export function sunucuAdresiDuzelt(metin) {
   return adres.replace(/\/+$/, '');
 }
 
-async function istek(sunucu, yol, { method = 'GET', body, token, zamanAsimi } = {}) {
+async function istek(sunucu, yol, { method = 'GET', body, form, token, zamanAsimi } = {}) {
   const controller = new AbortController();
   const zamanlayici = setTimeout(() => controller.abort(), zamanAsimi ?? VARSAYILAN_ZAMAN_ASIMI);
 
   const headers = { Accept: 'application/json' };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  // FormData'da Content-Type'ı (multipart sınırıyla) fetch kendisi koyar.
+  if (body !== undefined && !form) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let cevap;
@@ -34,7 +33,7 @@ async function istek(sunucu, yol, { method = 'GET', body, token, zamanAsimi } = 
     cevap = await fetch(sunucu + yol, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: form ?? (body !== undefined ? JSON.stringify(body) : undefined),
       signal: controller.signal,
     });
   } catch (e) {
@@ -95,5 +94,15 @@ export function createApi(sunucu, token, oturumDustu) {
     araclar: () => yetkili('/api/tools'),
     hizliEylemler: () => yetkili('/api/quick-actions'),
     durum: () => yetkili('/api/status', { zamanAsimi: 15000 }),
+    sesiYaziyaCevir: async (uri) => {
+      const form = new FormData();
+      if (Platform.OS === 'web') {
+        const blob = await (await fetch(uri)).blob(); // web önizlemesi: kayıt blob: adresinde
+        form.append('dosya', blob, 'kayit.webm');
+      } else {
+        form.append('dosya', { uri, name: 'kayit.m4a', type: 'audio/m4a' });
+      }
+      return yetkili('/api/stt', { method: 'POST', form, zamanAsimi: 60000 });
+    },
   };
 }

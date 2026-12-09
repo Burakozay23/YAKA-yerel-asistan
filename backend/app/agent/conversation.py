@@ -1,21 +1,7 @@
 """Kısa sohbet geçmişi.
 
-Her "tur" şunları içerir: kullanıcının mesajı, o turda yapılan araç çağrıları
-(adı + parametreleri + kısa sonucu) ve ajanın son cevabı.
-
-Neden araç çağrıları da tutuluyor?
-    Geçmişte sadece "kullanıcı: Chrome'u aç / ajan: Chrome açıldı" gibi metin olursa
-    model "işler araç çağırmadan, cevap yazarak yapılıyor" sonucunu çıkarır ve sonraki
-    komutlarda aracı çağırmak yerine metin yazar.
-    Artık geçmiş, modelin eğitildiği biçimde (istek → tool_call → sonuç → cevap) verilir.
-
-Gizlilik:
-    Araç sonuçlarının sadece kısa özeti (ok + ozet) saklanır; dosya içerikleri gibi ham
-    çıktılar geçmişe girmez. Uzun parametre değerleri de kısaltılır.
-
-``HISTORY_ENABLED=false`` ile tamamen kapatılabilir. ``fmt="text"`` eski (yalnızca metin)
-biçimdir; sadece değerlendirmede karşılaştırma için kullanılır.
-"""
+Her tur; kullanıcı mesajı, araç çağrıları (kısa sonuç özetiyle) ve cevaptan oluşur. Araç
+çağrıları da tutulur: yalnızca metin tutulduğunda model sonraki turlarda araç çağırmayı bırakıyor."""
 
 from __future__ import annotations
 

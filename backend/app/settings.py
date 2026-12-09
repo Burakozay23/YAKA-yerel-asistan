@@ -1,12 +1,4 @@
-"""Uygulama ayarları.
-
-Ayarlar iki kaynaktan gelir:
-- ``backend/.env`` dosyası (ve ortam değişkenleri): port, model adı, süreler gibi tekil değerler.
-- ``config/*.yaml`` dosyaları: uygulama listesi, izinli klasörler, araç ve MCP ayarları
-  (bkz. :mod:`app.config_loader`).
-
-Kaynak koduna hiçbir gizli bilgi veya kişisel yol yazılmaz.
-"""
+"""Uygulama ayarları (``backend/.env`` ve ortam değişkenleri)."""
 
 from __future__ import annotations
 
@@ -52,10 +44,19 @@ class Settings(BaseSettings):
     history_max_turns: int = Field(3, ge=0, le=20)  # kaç soru-cevap turu hatırlanır
     docstring_mode: str = Field("full", pattern="^(full|short)$")
 
-    # --- Araç seçici (her mesajda sadece en uygun araçları modele gönderir) ---
+    # --- Araç seçici ---
     tool_router_enabled: bool = True
     tool_router_model: str = "qwen3-embedding:0.6b"
     tool_router_top_k: int = Field(8, ge=2, le=40)
+
+    # --- Sesli komut (faster-whisper) ---
+    stt_enabled: bool = True
+    stt_model: str = "large-v3-turbo"  # small | medium | large-v3-turbo
+    stt_device: str = Field("cpu", pattern="^(cpu|cuda|auto)$")  # cpu: VRAM'i sohbet modeline bırakır
+    stt_compute_type: str = "int8"  # cpu için int8; cuda için float16
+    stt_cpu_threads: int = Field(0, ge=0, le=64)  # 0 = otomatik
+    stt_beam_size: int = Field(1, ge=1, le=10)  # 1 = en hızlı; 5 = biraz daha isabetli, daha yavaş
+    stt_max_seconds: float = Field(30.0, ge=3, le=120)
 
     # --- Güvenlik ---
     token_ttl_hours: int = Field(12, ge=1)  # telefon token'ı saklamaz; bu üst sınırdır
@@ -72,11 +73,7 @@ class Settings(BaseSettings):
     @field_validator("ollama_url")
     @classmethod
     def _only_local_llm(cls, value: str) -> str:
-        """LLM'in yalnızca bu bilgisayarda çalışmasını garanti eder.
-
-        Ollama adresi yerel değilse sunucu hiç başlamaz. Böylece yanlışlıkla
-        uzak/bulut bir uç noktaya bağlanmak mümkün olmaz.
-        """
+        """Ollama adresi yerel değilse sunucu başlamaz."""
         host = urlparse(value).hostname or ""
         if host not in _LOCAL_HOSTS:
             raise ValueError(

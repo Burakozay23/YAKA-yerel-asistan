@@ -111,4 +111,5 @@ def settings(workspace) -> Settings:
         history_enabled=True,
         history_max_turns=3,
         tool_router_enabled=False,  # seçici kendi testlerinde sahte embedding ile denenir
+        stt_enabled=False,  # ses tanıma kendi testlerinde sahte motorla denenir
     )

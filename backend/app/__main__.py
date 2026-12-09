@@ -1,8 +1,4 @@
-"""Sunucuyu başlatır: ``python -m app``
-
-``--reload`` kullanılmaz: Windows'ta yeniden yükleme modu, MCP sunucularını
-başlatan alt süreç desteğini bozabiliyor.
-"""
+"""Sunucuyu başlatır: ``python -m app`` (``--reload`` Windows'ta MCP alt süreçlerini bozduğu için kullanılmaz)."""
 
 from __future__ import annotations
 

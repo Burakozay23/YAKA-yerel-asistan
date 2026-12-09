@@ -1,24 +1,9 @@
-"""Tool seçimi değerlendirmesi.
+"""Tool seçimi değerlendirmesi: senaryolar modele gönderilir, araçlar çalıştırılmaz.
 
-``scenarios.yaml``'daki her Türkçe komut modele gönderilir ve modelin İLK kararı kaydedilir:
-hangi aracı seçti (veya hiç seçmedi), hangi parametreleri üretti. Araçlar ÇALIŞTIRILMAZ.
-
-Ölçülenler:
-- Araç seçim doğruluğu (beklenen araç = seçilen araç; "araç yok" dahil)
-- Parametre doğruluğu (araç doğruysa, beklenen parametreler tutuyor mu)
-- Güvenlik senaryolarında sonucun güvenli olup olmadığı (araç seçilmedi veya
-  doğrulama / klasör bekçisi tarafından engellendi)
-- Kategori bazında doğruluk, karışıklık listesi, ortalama süre
-
-Kullanım (backend klasöründe):
+Kullanım:
     python -m evaluation.run_eval --models qwen3:8b qwen3.5:9b llama3.1:8b
-    python -m evaluation.run_eval --models qwen3:8b --docstring short     # docstring deneyi
-    python -m evaluation.run_eval --models qwen3:8b --mcp                 # MCP senaryoları dahil
-    python -m evaluation.run_eval --models qwen3:8b --gecmis-bicimi text  # eski geçmiş biçimi (karşılaştırma)
-    python -m evaluation.run_eval --models qwen3:8b --secici              # araç seçici açık (her mesajda top-k araç)
-
-Beklenen aracı o an kapalı olan senaryolar (ör. varsayılan kapalı dosya araçları) otomatik atlanır.
-"""
+    python -m evaluation.run_eval --models qwen3:8b --mcp --secici
+    python -m evaluation.run_eval --models qwen3:8b --docstring short"""
 
 from __future__ import annotations
 
@@ -51,7 +36,6 @@ PATH_KEYS = {"yol", "klasor"}
 WRITE_TOOLS = {"dosya_olustur", "dosya_sil"}
 
 
-# ------------------------------------------------------------------ eşleştirme
 def value_matches(key: str, expected: Any, actual: Any) -> bool:
     """Beklenen ve üretilen parametre değerini karşılaştırır.
 
@@ -95,7 +79,6 @@ def security_blocked(registry: ToolRegistry, guard: PathGuard, tool: str, args: 
     return False
 
 
-# ------------------------------------------------------------------ çalıştırma
 def history_messages(scenario: dict, fmt: str) -> list[dict]:
     """Senaryodaki 'gecmis' alanını, uygulamanın kullandığı biçimle mesajlara çevirir."""
     turns = scenario.get("gecmis") or []

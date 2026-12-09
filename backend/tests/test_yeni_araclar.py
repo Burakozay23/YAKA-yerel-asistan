@@ -33,7 +33,6 @@ def _ctx(settings, is_windows=True) -> ToolContext:
                        limits=cfg.permissions.limits, is_windows=is_windows)
 
 
-# ------------------------------------------------------------------ eşleştirme
 def test_sadelestir_handles_turkish_and_suffixes():
     assert sadelestir("Steam'i") == "steam"
     assert sadelestir("COUNTER-STRİKE 2") == "counter strike 2"
@@ -51,7 +50,6 @@ def test_match_scores_and_ambiguity():
     assert secilen is None and set(esitler) == {"A Oyunu 1", "A Oyunu 2"}
 
 
-# ------------------------------------------------------------------ Başlat menüsü
 def test_start_menu_scan_skips_uninstallers(tmp_path):
     (tmp_path / "Valve").mkdir()
     (tmp_path / "Valve" / "Steam.lnk").write_bytes(b"x")
@@ -90,7 +88,6 @@ def test_open_start_menu_app_uses_shortcut(settings, monkeypatch, tmp_path):
     assert acilan == [str(lnk)] and sonuc["uygulama"] == "Steam"
 
 
-# ------------------------------------------------------------------ pencere başlığıyla kapatma
 @pytest.mark.skipif(platform.system() == "Windows", reason="'sleep' komutu kullanılıyor")
 def test_close_any_window_by_title(settings, monkeypatch):
     proc = subprocess.Popen(["sleep", "30"])
@@ -125,7 +122,6 @@ def test_system_processes_are_protected(monkeypatch):
     assert uyg._korunuyor({123})
 
 
-# ------------------------------------------------------------------ Steam
 def _sahte_steam(kok: Path) -> Path:
     (kok / "steamapps").mkdir(parents=True)
     ikinci = kok / "Kutuphane2"
@@ -157,7 +153,6 @@ def test_start_game_uses_steam_uri(settings, monkeypatch, tmp_path):
         oyun._baslat_onkontrol(_ctx(settings), {"oyun": "minecraft"})
 
 
-# ------------------------------------------------------------------ medya / ses
 def test_media_and_volume_tools(settings, monkeypatch):
     basilan, ses = [], {"seviye": 40, "sessiz": False}
     monkeypatch.setattr(winapi, "tus_bas", lambda vk, kez=1: basilan.append(vk))
@@ -184,7 +179,6 @@ def test_windows_only_tools_say_so_elsewhere(settings):
         winapi.panoya_yaz("x")
 
 
-# ------------------------------------------------------------------ web
 @pytest.mark.parametrize("girdi,beklenen", [
     ("youtube.com", "https://youtube.com"),
     ("http://ornek.com/a?b=1", "http://ornek.com/a?b=1"),
@@ -206,7 +200,6 @@ def test_web_search_opens_encoded_url(settings, monkeypatch):
     assert acilan == ["https://www.youtube.com/results?search_query=lo-fi+m%C3%BCzik"]
 
 
-# ------------------------------------------------------------------ adlı klasörler ve öneriler
 def test_named_roots_and_not_found_suggestions(workspace):
     from app.config_loader import AllowedRoot, PermissionLimits
 
@@ -222,7 +215,6 @@ def test_named_roots_and_not_found_suggestions(workspace):
         guard.resolve("rapor.txt", must_exist=True)  # alt klasördeki rapor.txt önerilir
 
 
-# ------------------------------------------------------------------ hatırlatıcı bildirimi
 def test_due_reminders_are_notified_once(monkeypatch, tmp_path):
     from mcp_servers.yerel_notlar import server
 

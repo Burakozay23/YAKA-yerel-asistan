@@ -1,11 +1,5 @@
-// Klavye açılınca içeriği klavyenin üstüne iten kap.
-//
-// Neden React Native'in KeyboardAvoidingView'ını Android'de kullanmıyoruz?
-// Expo SDK 54'te Android uygulamaları kenardan kenara (edge-to-edge) çizilir ve pencere klavyeye
-// göre küçülmez. KeyboardAvoidingView ise klavye KAPANDIĞINDA gelen olaydaki koordinatlarla
-// boşluğu yeniden hesaplar; bu koordinatlar kenardan kenara modda sıfır vermediği için klavye
-// kapandıktan sonra ekranın altında boş bir alan kalıyordu.
-// Burada boşluğu kendimiz yönetiyoruz: klavye açıkken klavye yüksekliği kadar, kapanınca kesin 0.
+// Android'de KeyboardAvoidingView, edge-to-edge modda klavye kapanınca altta boşluk bırakıyor;
+// bu yüzden alt boşluk klavye olaylarıyla elle yönetilir.
 import { useEffect, useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,7 +10,7 @@ export default function KlavyeAlani({ style, ustBosluk = 0, children }) {
 
   useEffect(() => {
     if (Platform.OS !== 'android') return undefined;
-    // Android'in bildirdiği yükseklik alttaki gezinme çubuğunu içermez; onu güvenli alan payıyla ekliyoruz.
+    // Bildirilen yükseklik gezinme çubuğunu içermez; güvenli alan payı eklenir.
     const ac = Keyboard.addListener('keyboardDidShow', (e) =>
       setBosluk(Math.max(0, (e?.endCoordinates?.height || 0) + kenar.bottom)),
     );

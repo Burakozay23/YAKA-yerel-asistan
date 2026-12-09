@@ -1,10 +1,6 @@
-"""Görev (task) yönetimi.
+"""Görevler: her mesaj arka planda bir görev başlatır, telefon durumu yoklar.
 
-Telefondan gelen her mesaj bir görev başlatır. Görev arka planda çalışır; telefon
-``GET /api/tasks/{id}`` ile durumu ~1 sn arayla sorar (polling).
-
-Durumlar: running → (waiting_approval) → completed | failed
-"""
+Durumlar: running → (waiting_approval) → completed | failed"""
 
 from __future__ import annotations
 

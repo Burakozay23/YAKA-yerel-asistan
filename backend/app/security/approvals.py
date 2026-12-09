@@ -1,11 +1,4 @@
-"""Kullanıcı onayı mekanizması.
-
-Bir onay kaydı yalnızca gösterilen araç ve parametreler için geçerlidir:
-- Araç adı + sıralanmış parametrelerden bir parmak izi (SHA-256) çıkarılır.
-- Çalıştırmadan hemen önce parmak izi yeniden hesaplanır; değişmişse işlem yapılmaz.
-- Onay tek kullanımlıktır ve belirli bir süre sonra (varsayılan 120 sn) geçersiz olur.
-- Kullanıcı reddederse veya süre dolarsa işlem kesinlikle çalışmaz.
-"""
+"""Kullanıcı onayları: araç adı ve parametrelerin parmak izine bağlı, tek kullanımlık ve süreli."""
 
 from __future__ import annotations
 

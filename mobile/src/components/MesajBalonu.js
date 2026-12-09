@@ -1,7 +1,4 @@
-// Sohbetteki tek bir mesaj.
-// - Kullanıcı: sağda kobalt balon.
-// - Ajan: balonsuz, solda ince bir çizgiyle; üstünde "yapılanlar" fişi (hangi işlem, sonucu ne).
-// - Hata: kırmızı çizgi ve kısa açıklama.
+// Sohbetteki tek mesaj: kullanıcı, ajan (yapılanlar fişiyle) veya hata.
 import { StyleSheet, Text, View } from 'react-native';
 
 import AracAdimi from './AracAdimi';

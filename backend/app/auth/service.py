@@ -1,14 +1,5 @@
-"""Tek kullanıcılı kimlik doğrulama: erişim şifresi + oturum token'ı.
-
-- Şifre Argon2 ile hash'lenir; düz metin şifre hiçbir yerde tutulmaz.
-- Giriş başarılıysa 32 baytlık rastgele bir token üretilir. Veritabanında token'ın
-  kendisi değil SHA-256 özeti saklanır; veritabanı sızsa bile token kullanılamaz.
-- Hatalı girişler istemci IP'si başına sınırlanır (varsayılan 5 deneme → 5 dk kilit).
-- Şifre değişince tüm oturumlar düşer.
-
-Bu modül yalnızca "kim olduğunu" doğrular. Hangi aracın çalışabileceğine
-:mod:`app.security.policy` karar verir; iki mekanizma birbirinden bağımsızdır.
-"""
+"""Tek kullanıcılı kimlik doğrulama: Argon2 şifre hash'i, SHA-256 özetiyle saklanan oturum
+token'ları ve IP başına giriş kilidi."""
 
 from __future__ import annotations
 
@@ -58,7 +49,6 @@ class AuthService:
         self._hasher = PasswordHasher()
         self._attempts: dict[str, _Attempts] = {}
 
-    # ------------------------------------------------------------ şifre
     def is_password_set(self) -> bool:
         return self.db.get_password_hash() is not None
 
@@ -80,7 +70,6 @@ class AuthService:
             self.db.set_password_hash(self._hasher.hash(password))
         return True
 
-    # ------------------------------------------------------------ giriş / çıkış
     def login(self, password: str, client_key: str) -> tuple[str, float]:
         attempts = self._attempts.setdefault(client_key, _Attempts())
         now = time.time()

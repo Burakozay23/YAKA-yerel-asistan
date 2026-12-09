@@ -11,6 +11,11 @@ send2trash>=1.8
 docstring_parser>=0.16
 jsonschema>=4.22
 mcp>=2.3,<3.0
+# Sesli komut: konuşmayı bu bilgisayarda yazıya çevirme (Whisper) ve ses dosyası yükleme
+faster-whisper>=1.2,<2.0
+python-multipart>=0.0.20
+# faster-whisper'ın ses dosyası okuyucusu. PyAV 19 ile uyumsuz (dosya açılırken hata veriyor).
+av>=15,<19
 # Ses düzeyi kontrolü (yalnızca Windows'ta kurulur)
 pycaw>=20240316; sys_platform == "win32"
 

@@ -1,21 +1,6 @@
-"""Araç seçici (tool router): her mesaj için modele sadece en uygun araçları gönderir.
+"""Araç seçici: her mesaj için embedding benzerliğine göre en uygun ``top_k`` aracı seçer.
 
-Neden gerekli?
-    Her aracın şeması modele metin olarak gider ve bağlam penceresinde (num_ctx) yer kaplar.
-    ~30 araçta bu, 8 GB VRAM'e uygun 8192 token'lık bağlamın yarısına yaklaşır; ayrıca araç
-    sayısı arttıkça küçük modellerin yanlış araç seçme ihtimali artar.
-
-Nasıl çalışır? (kütüphaneci benzetmesi: önce doğru rafı bul, sonra rafta ara)
-    1. Açılışta her araç için bir "tanıtım metni" hazırlanır: Türkçe etiket + modelin gördüğü kısa
-       açıklama + Türkçe örnek cümleler.
-    2. Bu metinler küçük, çok dilli bir embedding modeliyle (varsayılan qwen3-embedding:0.6b)
-       sayı dizilerine (vektör) çevrilir. Anlamca yakın metinlerin vektörleri birbirine yakındır.
-    3. Her kullanıcı mesajı da vektöre çevrilir; kosinüs benzerliği en yüksek ``top_k`` araç seçilir.
-    4. Bir önceki turda kullanılan araçlar da eklenir ("kapat onu" gibi devam cümleleri için).
-
-Embedding modeli yoksa veya hata verirse seçici devre dışı kalır ve TÜM araçlar gönderilir
-(sistem çalışmaya devam eder, sadece bağlam daha çok dolar).
-"""
+Embedding modeli kullanılamazsa tüm araçlar gönderilir."""
 
 from __future__ import annotations
 
@@ -75,7 +60,6 @@ class ToolRouter:
         self.hazir = False
         self.hata: str | None = None
 
-    # ------------------------------------------------------------ embedding
     async def _embed(self, metinler: list[str]) -> list[list[float]]:
         if self._embed_fn is not None:
             return await self._embed_fn(metinler)
@@ -89,7 +73,6 @@ class ToolRouter:
             raise RuntimeError("Embedding cevabı beklenen sayıda değil.")
         return vektorler
 
-    # ------------------------------------------------------------ hazırlık
     async def hazirla(self, araclar: list[ToolSpec]) -> None:
         """Araçların vektörlerini bir kez hesaplar (açılışta)."""
         self.hazir = False
@@ -110,7 +93,6 @@ class ToolRouter:
         self.hata = None
         log.info("Araç seçici hazır: %d araç, her mesajda en fazla %d araç (%s)", len(araclar), self.top_k, self.model)
 
-    # ------------------------------------------------------------ seçim
     async def sec(self, mesaj: str, ek: list[str] | None = None) -> Secim:
         """Mesaja en uygun araçları seçer. ``ek``: her durumda eklenecek araçlar (önceki tur)."""
         if not self.hazir:

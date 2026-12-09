@@ -1,11 +1,6 @@
 """Uygulama araçları: açma, durum, açık pencereler, süreçler, kapatma.
 
-Uygulama adları serbest metindir; hangi uygulamaya karşılık geldiğine kod karar verir:
-1. ``config/applications.yaml``'daki uygulamalar (ad, görünen ad, takma adlar) → onaysız açılır.
-2. Listede yoksa Başlat menüsü / masaüstü kısayolları (Steam, Discord...) → açmadan önce onay istenir.
-3. Durum ve kapatma için ayrıca o an açık pencerelerin başlıkları da aranır (oyunlar dahil).
-Hiçbir araç kabuk (shell) kullanmaz; model komut satırı yazamaz.
-"""
+Uygulama önce ``applications.yaml``'da, sonra Başlat menüsü kısayollarında (onaylı) aranır."""
 
 from __future__ import annotations
 
@@ -32,7 +27,6 @@ _KORUNAN = {"system", "csrss.exe", "winlogon.exe", "services.exe", "lsass.exe", 
             "svchost.exe", "dwm.exe", "explorer.exe", "fontdrvhost.exe", "ollama.exe", "ollama app.exe"}
 
 
-# ------------------------------------------------------------------ yardımcılar
 def _own_pids() -> set[int]:
     """Sunucunun kendi süreci ve ebeveyni: bunlar asla kapatılmaz."""
     pids = {os.getpid()}
@@ -87,10 +81,7 @@ def _alive(pids: set[int]) -> set[int]:
 
 
 def _wait_closed(ctx: ToolContext, pids: set[int], timeout: float) -> bool:
-    """Uygulama gerçekten kapandı mı? Süreçler bittiyse veya (Windows'ta) açık penceresi kalmadıysa evet.
-
-    Böylece araç, işe yarayıp yaramadığını kontrol etmeden "kapatıldı" demez.
-    """
+    """Süreçler bittiyse veya (Windows'ta) görünür penceresi kalmadıysa kapanmış sayılır."""
     deadline = time.monotonic() + timeout
     while True:
         alive = _alive(pids)
@@ -163,7 +154,6 @@ def _korunuyor(pids: set[int]) -> bool:
     return any(_proc_name(pid).lower() in _KORUNAN for pid in pids)
 
 
-# ------------------------------------------------------------------ uygulama aç
 def _ac_onkontrol(ctx: ToolContext, params: dict[str, Any]) -> None:
     ad = params["uygulama"]
     if _listedeki(ctx, ad) or _kisayol(ad):
@@ -264,7 +254,6 @@ def uygulama_ac(ctx: ToolContext, uygulama: UygulamaAdi) -> dict[str, Any]:
             "ozet": f"{bulunan[0]} başlatıldı"}
 
 
-# ------------------------------------------------------------------ durum / listeler
 @arac(
     etiket="Bir uygulamanın açık olup olmadığına bakar",
     ornekler=("Chrome hâlâ açık mı?", "Spotify çalışıyor mu?", "oyun açıldı mı?"),
@@ -292,8 +281,7 @@ def uygulama_durumu(ctx: ToolContext, uygulama: UygulamaAdi) -> dict[str, Any]:
     result: dict[str, Any] = {"uygulama": hedef.ad, "calisiyor": True, "surec_sayisi": len(hedef.pids),
                               "bellek_mb": _memory_mb(hedef.pids)}
     if ctx.is_windows:
-        # Store uygulamaları kapatıldıktan sonra bir süre arka planda bekleyebilir:
-        # penceresi yoksa kullanıcı için "açık" değildir.
+        # Penceresi olmayan Store uygulaması kullanıcı için kapalıdır.
         window_open = bool(pencere.gorunur_pencereler(hedef.pids))
         result["penceresi_acik"] = window_open
         result["ozet"] = f"{hedef.ad} açık" if window_open else f"{hedef.ad} arka planda çalışıyor (penceresi yok)"
@@ -387,7 +375,6 @@ def calisan_surecleri_listele(
     return {"siralama": siralama, "programlar": programs, "ozet": f"En çok {'işlemci' if siralama == 'islemci' else 'RAM'} kullanan {len(programs)} program"}
 
 
-# ------------------------------------------------------------------ kapatma
 def _kapat_onkontrol(ctx: ToolContext, params: dict[str, Any]) -> None:
     hedef = _hedef_bul(ctx, params["uygulama"], zorunlu=True)
     assert hedef is not None

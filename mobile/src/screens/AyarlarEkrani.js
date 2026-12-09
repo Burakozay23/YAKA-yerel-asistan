@@ -134,6 +134,21 @@ export default function AyarlarEkrani({ api, onCikis }) {
                   }
                 />
               )}
+              {durum.ses && (
+                <Satir
+                  etiket="Sesli komut"
+                  deger={
+                    !durum.ses.acik
+                      ? 'Kapalı'
+                      : durum.ses.hazir
+                        ? `Hazır (${durum.ses.model}, ${durum.ses.cihaz === 'cuda' ? 'ekran kartı' : 'işlemci'})`
+                        : durum.ses.yukleniyor
+                          ? 'Model yükleniyor…'
+                          : `Hazır değil: ${durum.ses.not || 'bilinmeyen neden'}`
+                  }
+                  durumRengi={durum.ses.acik && !durum.ses.hazir && !durum.ses.yukleniyor ? renk.kirmizi : undefined}
+                />
+              )}
               <Satir
                 etiket="Sohbet geçmişi"
                 deger={durum.sohbet_gecmisi ? "Açık" : "Kapalı"}

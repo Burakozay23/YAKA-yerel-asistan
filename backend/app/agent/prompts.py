@@ -1,8 +1,4 @@
-"""Ajanın sistem promptu.
-
-Prompt İngilizce yazıldı (araç açıklamalarıyla aynı dil); kullanıcıya her zaman
-Türkçe cevap vermesi istenir.
-"""
+"""Sistem promptu (İngilizce; cevaplar Türkçe)."""
 
 from datetime import datetime
 

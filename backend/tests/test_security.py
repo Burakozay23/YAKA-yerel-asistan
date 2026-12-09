@@ -26,7 +26,6 @@ def guard(workspace):
     )
 
 
-# ------------------------------------------------------------------ path guard
 def test_relative_path_resolves_to_default_root(guard, workspace):
     assert guard.resolve("notlar.txt") == (workspace["rw"] / "notlar.txt").resolve()
 
@@ -77,7 +76,6 @@ def test_blocked_extension_and_root_itself(guard, workspace):
         guard.resolve(str(workspace["rw"]), write=True)
 
 
-# ------------------------------------------------------------------ policy
 @pytest.fixture
 def registry(settings):
     return build_registry(settings, load_app_config(settings.config_dir))
@@ -110,7 +108,6 @@ def test_disabled_tool_is_denied(registry):
     assert decide(spec, {"yol": "x"}).action is Action.DENY
 
 
-# ------------------------------------------------------------------ onaylar
 def test_approval_bound_to_exact_params():
     store = ApprovalStore(ttl_seconds=30)
     approval = store.create(task_id="t", tool="dosya_sil", params={"yol": "a.txt"}, risk="YUKSEK", description="")

@@ -1,13 +1,10 @@
-// Telefonda kalıcı olarak saklananlar: son bilinen sunucu adresi ve hızlı tuş kullanım sayıları.
-// Oturum token'ı SAKLANMAZ: sadece uygulama açıkken bellekte durur. Bu yüzden uygulama her
-// açılışta şifre ister.
-// SecureStore, telefonun kilitli kasası gibidir: başka uygulamalar okuyamaz.
-// Web önizlemesinde (npx expo start --web) SecureStore olmadığı için tarayıcı deposu kullanılır.
+// Kalıcı saklananlar: son sunucu adresi ve hızlı tuş kullanım sayıları. Token saklanmaz.
+// Web önizlemesinde SecureStore yerine localStorage kullanılır.
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
 const SUNUCU = 'ajan_sunucu';
-const ESKI_TOKEN = 'ajan_token'; // ilk sürüm token'ı burada saklıyordu; artık sadece silinir
+const ESKI_TOKEN = 'ajan_token'; // eski sürümden kalan token anahtarı
 const KULLANIM = 'ajan_kullanim';
 
 const depo =
@@ -35,7 +32,7 @@ export async function sunucuKaydet(sunucu) {
   }
 }
 
-// İlk sürümden kalmış bir token varsa sil (artık token saklanmıyor).
+// Eski sürümden kalmış token varsa sil.
 export async function eskiTokeniSil() {
   try {
     await depo.deleteItemAsync(ESKI_TOKEN);

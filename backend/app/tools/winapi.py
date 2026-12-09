@@ -1,11 +1,6 @@
-"""Windows'a özgü küçük yardımcılar: medya tuşları, ses, ekran kilidi, uyku, bildirim, pano.
+"""Windows yardımcıları: medya tuşları, ses, kilit, uyku, bildirim, pano.
 
-İlke: hiçbir yerde modelden gelen metin bir komut satırına eklenmez. PowerShell gereken yerde
-betik SABİT bir metindir; kullanıcının verdiği değerler (bildirim yazısı, pano metni) betiğe
-ortam değişkeni olarak, yani veri olarak geçer. Böylece "komut enjeksiyonu" mümkün olmaz.
-
-Windows dışında her fonksiyon :class:`ToolError` fırlatır ("yalnızca Windows'ta çalışır").
-"""
+PowerShell betikleri sabittir; kullanıcı verisi ortam değişkeniyle geçirilir."""
 
 from __future__ import annotations
 
@@ -37,7 +32,6 @@ def windows_gerekli() -> None:
         raise ToolError("Bu araç yalnızca Windows'ta çalışır.")
 
 
-# ------------------------------------------------------------------ klavye tuşları
 def tus_bas(vk: int, kez: int = 1) -> None:
     """Bir tuşa basıp bırakır (medya / ses tuşları için)."""
     windows_gerekli()
@@ -51,7 +45,6 @@ def tus_bas(vk: int, kez: int = 1) -> None:
         time.sleep(0.01)
 
 
-# ------------------------------------------------------------------ ses (pycaw)
 class _Ses:
     """Varsayılan hoparlörün ses düzeyi. COM her iş parçacığında ayrıca başlatılmalıdır."""
 
@@ -93,7 +86,6 @@ def sessiz_ayarla(sessiz: bool) -> None:
         hacim.SetMute(1 if sessiz else 0, None)
 
 
-# ------------------------------------------------------------------ ekran / güç
 def ekrani_kilitle() -> None:
     windows_gerekli()
     import ctypes  # pragma: no cover
@@ -117,7 +109,6 @@ def uyku_moduna_al(gecikme_sn: float = 3.0) -> None:
     threading.Thread(target=_uyut, daemon=True).start()  # pragma: no cover
 
 
-# ------------------------------------------------------------------ PowerShell
 def powershell(betik: str, veri: dict[str, str] | None = None, zaman_asimi: float = 15.0) -> str:
     """Sabit bir PowerShell betiği çalıştırır; ``veri`` ortam değişkenleri olarak geçer."""
     windows_gerekli()
@@ -177,7 +168,6 @@ def bildirim(baslik: str, mesaj: str) -> str:
         return "mesaj_kutusu"
 
 
-# ------------------------------------------------------------------ pano
 def panoya_yaz(metin: str) -> None:
     powershell("Set-Clipboard -Value $env:AJAN_PANO", {"AJAN_PANO": metin})
 

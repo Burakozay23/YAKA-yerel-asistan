@@ -1,8 +1,4 @@
-"""FastAPI uygulaması.
-
-Açılışta: ayarlar ve config okunur, veritabanı açılır, araçlar keşfedilir,
-MCP sunucularına bağlanılır. Kapanışta MCP alt süreçleri düzgünce kapatılır.
-"""
+"""FastAPI uygulaması ve yaşam döngüsü."""
 
 from __future__ import annotations
 
@@ -24,13 +20,13 @@ log = logging.getLogger(__name__)
 
 
 def create_app(settings: Settings | None = None, *, llm: ChatModel | None = None, enable_mcp: bool = True,
-               tool_router=None) -> FastAPI:
+               tool_router=None, stt=None) -> FastAPI:
     settings = settings or get_settings()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         setup_logging(settings.log_dir, settings.log_level)
-        container = await build_container(settings, llm=llm, enable_mcp=enable_mcp, router=tool_router)
+        container = await build_container(settings, llm=llm, enable_mcp=enable_mcp, router=tool_router, stt=stt)
         app.state.container = container
         if not container.auth.is_password_set():
             log.warning("Erişim şifresi ayarlanmamış! 'python -m scripts.set_password' çalıştırın.")

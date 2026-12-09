@@ -1,13 +1,8 @@
-// Sohbet ekranı.
-// 1) Mesaj (veya hızlı tuş) gönderilince sunucu bir görev başlatır ve görev numarasını döner.
-// 2) Görev bitene kadar her ~1 saniyede durumu sorarız (polling).
-// 3) Görev onay beklerse onay kartı yazı kutusunun üstünde açılır, telefon titrer.
-// 4) Görev bitince ajanın cevabı ve yaptıkları ("fiş") sohbete eklenir.
-//
-// Klavye: içerik KlavyeAlani ile klavyenin üstüne itilir (Android'deki boşluk hatası için
-// bileşenin açıklamasına bak).
+// Sohbet: mesaj bir görev başlatır ve görev bitene kadar durumu yoklanır; onay gerekirse
+// onay kartı açılır. Yazı kutusu boşken gönder tuşu mikrofona dönüşür.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   FlatList,
   Keyboard,
   Platform,
@@ -28,6 +23,7 @@ import HizliTuslar from '../components/HizliTuslar';
 import KlavyeAlani from '../components/KlavyeAlani';
 import MesajBalonu from '../components/MesajBalonu';
 import OnayKarti from '../components/OnayKarti';
+import useSesKaydi from '../hooks/useSesKaydi';
 import { kullanimKaydet, kullanimYukle } from '../storage/oturum';
 import { renk, yaricap } from '../tema';
 
@@ -55,10 +51,15 @@ export default function SohbetEkrani({ navigation, api }) {
   const agHatasi = useRef(0);
   const ekranAcik = useRef(true);
   const sonOnayId = useRef(null);
+  const ses = useSesKaydi({
+    api,
+    enFazlaSn: durum?.ses?.max_sn || 30,
+    onMetin: (yazi) => setMetin((onceki) => (onceki.trim() ? `${onceki.trim()} ${yazi}` : yazi)),
+    onHata: (hata) => mesajEkle({ tur: 'hata', metin: hata }),
+  });
   const basligiYukseklik = useHeaderHeight();
   const kenar = useSafeAreaInsets();
 
-  // ------------------------------------------------------------ yaşam döngüsü
   useEffect(() => {
     ekranAcik.current = true;
     const ac = Keyboard.addListener('keyboardDidShow', () => {
@@ -75,7 +76,7 @@ export default function SohbetEkrani({ navigation, api }) {
     };
   }, []);
 
-  // Ekrana her dönüldüğünde (ör. Ayarlar'dan) tuşları ve sunucu durumunu tazele.
+  // Ekrana her dönüldüğünde tuşları ve sunucu durumunu tazele.
   const tazele = useCallback(async () => {
     try {
       const k = await api.hizliEylemler();
@@ -85,7 +86,7 @@ export default function SohbetEkrani({ navigation, api }) {
     }
     try {
       const d = await api.durum();
-      setDurum({ hazir: d.ollama_hazir, model: d.model });
+      setDurum({ hazir: d.ollama_hazir, model: d.model, ses: d.ses });
     } catch (e) {
       setDurum({ hata: e.message });
     }
@@ -96,7 +97,6 @@ export default function SohbetEkrani({ navigation, api }) {
     }, [tazele]),
   );
 
-  // ------------------------------------------------------------ başlık
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
@@ -123,7 +123,6 @@ export default function SohbetEkrani({ navigation, api }) {
     });
   });
 
-  // ------------------------------------------------------------ tuşlar
   const siraliKartlar = useMemo(
     () =>
       kartlar
@@ -145,7 +144,6 @@ export default function SohbetEkrani({ navigation, api }) {
     }
   }
 
-  // ------------------------------------------------------------ sohbet
   function mesajEkle(mesaj) {
     setMesajlar((onceki) => [...onceki, { id: String(Date.now()) + Math.random(), zaman: Date.now(), ...mesaj }]);
   }
@@ -224,18 +222,34 @@ export default function SohbetEkrani({ navigation, api }) {
     }
   }
 
-  // ------------------------------------------------------------ görünüm
   const bosEkran = (
     <View style={styles.bos}>
       <Text style={styles.bosBaslik}>Bilgisayarın hazır.</Text>
       <Text style={styles.bosAlt}>
-        Ne yapmamı istediğini yaz ya da aşağıdaki tuşlardan birine dokun. Riskli işlemlerden önce sana sorarım.
+        {durum?.ses?.acik
+          ? 'Ne yapmamı istediğini yaz, mikrofona dokunup söyle ya da aşağıdaki tuşlardan birini seç. Riskli işlemlerden önce sana sorarım.'
+          : 'Ne yapmamı istediğini yaz ya da aşağıdaki tuşlardan birine dokun. Riskli işlemlerden önce sana sorarım.'}
       </Text>
     </View>
   );
 
   const gonderilebilir = metin.trim().length > 0 && !gorev;
-  const tuslarGorunur = metin.trim().length === 0;
+  const sesVar = !!durum?.ses?.acik;
+  const sesModu = ses.asama !== 'bos';
+  const mikrofonGoster = sesVar && (sesModu || metin.trim().length === 0);
+  const tuslarGorunur = metin.trim().length === 0 && !sesModu;
+
+  function mikrofonaBasildi() {
+    if (ses.asama === 'kayit') {
+      titret(Haptics.NotificationFeedbackType.Success);
+      ses.bitir();
+    } else if (ses.asama === 'bos') {
+      Keyboard.dismiss();
+      if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+      ses.baslat();
+    }
+  }
+  const sureYazisi = (sn) => `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
 
   return (
     <KlavyeAlani style={styles.kap} ustBosluk={basligiYukseklik}>
@@ -266,25 +280,67 @@ export default function SohbetEkrani({ navigation, api }) {
           <HizliTuslar kartlar={siraliKartlar} pasif={!!gorev} onSec={tusSecildi} />
         )}
         <View style={styles.yazmaSatiri}>
-          <TextInput
-            ref={girdiRef}
-            style={styles.girdi}
-            value={metin}
-            onChangeText={setMetin}
-            placeholder={gorev ? 'Ajan çalışıyor…' : 'Bilgisayarına bir şey söyle'}
-            placeholderTextColor={renk.soluk}
-            editable={!gorev}
-            multiline
-            maxLength={2000}
-          />
-          <Pressable
-            style={({ pressed }) => [styles.gonder, !gonderilebilir && styles.gonderPasif, pressed && styles.gonderBasili]}
-            onPress={() => gonder()}
-            disabled={!gonderilebilir}
-            accessibilityLabel="Gönder"
-          >
-            <Ionicons name="arrow-up" size={22} color="#fff" />
-          </Pressable>
+          {sesModu ? (
+            <View style={styles.kayitCubugu} accessibilityLiveRegion="polite">
+              {ses.asama === 'cevriliyor' || ses.asama === 'hazirlaniyor' ? (
+                <>
+                  <ActivityIndicator size="small" color={renk.kobalt} />
+                  <Text style={styles.kayitYazi}>
+                    {ses.asama === 'cevriliyor' ? 'Yazıya çevriliyor…' : 'Mikrofon açılıyor…'}
+                  </Text>
+                </>
+              ) : (
+                <>
+                  <View style={styles.kayitNokta} />
+                  <Text style={styles.kayitYazi}>
+                    Dinliyorum{'  '}
+                    <Text style={styles.kayitSure}>
+                      {sureYazisi(ses.sureSn)} / {sureYazisi(durum?.ses?.max_sn || 30)}
+                    </Text>
+                  </Text>
+                  <Pressable onPress={ses.iptal} hitSlop={10} style={styles.iptal} accessibilityLabel="Kaydı iptal et">
+                    <Text style={styles.iptalYazi}>İptal</Text>
+                  </Pressable>
+                </>
+              )}
+            </View>
+          ) : (
+            <TextInput
+              ref={girdiRef}
+              style={styles.girdi}
+              value={metin}
+              onChangeText={setMetin}
+              placeholder={gorev ? 'Ajan çalışıyor…' : sesVar ? 'Yaz ya da mikrofona dokun' : 'Bilgisayarına bir şey söyle'}
+              placeholderTextColor={renk.soluk}
+              editable={!gorev}
+              multiline
+              maxLength={2000}
+            />
+          )}
+          {mikrofonGoster ? (
+            <Pressable
+              style={({ pressed }) => [
+                styles.gonder,
+                ses.asama === 'kayit' && styles.kayitTusu,
+                (gorev || ses.asama === 'cevriliyor' || ses.asama === 'hazirlaniyor') && styles.gonderPasif,
+                pressed && styles.gonderBasili,
+              ]}
+              onPress={mikrofonaBasildi}
+              disabled={!!gorev || ses.asama === 'cevriliyor' || ses.asama === 'hazirlaniyor'}
+              accessibilityLabel={ses.asama === 'kayit' ? 'Kaydı bitir' : 'Sesli komut ver'}
+            >
+              <Ionicons name={ses.asama === 'kayit' ? 'stop' : 'mic'} size={22} color="#fff" />
+            </Pressable>
+          ) : (
+            <Pressable
+              style={({ pressed }) => [styles.gonder, !gonderilebilir && styles.gonderPasif, pressed && styles.gonderBasili]}
+              onPress={() => gonder()}
+              disabled={!gonderilebilir}
+              accessibilityLabel="Gönder"
+            >
+              <Ionicons name="arrow-up" size={22} color="#fff" />
+            </Pressable>
+          )}
         </View>
       </View>
     </KlavyeAlani>
@@ -344,5 +400,23 @@ const styles = StyleSheet.create({
     borderBottomColor: renk.kobaltKoyu,
   },
   gonderBasili: { borderBottomWidth: 1, marginTop: 2 },
+  kayitTusu: { backgroundColor: renk.kirmizi, borderBottomColor: '#9C2A22' },
+  kayitCubugu: {
+    flex: 1,
+    minHeight: 46,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderWidth: 1,
+    borderColor: renk.cizgi,
+    borderRadius: yaricap.buyuk + 3,
+    paddingHorizontal: 16,
+    backgroundColor: renk.yuzey,
+  },
+  kayitNokta: { width: 10, height: 10, borderRadius: 5, backgroundColor: renk.kirmizi },
+  kayitYazi: { flex: 1, fontSize: 15, color: renk.murekkep },
+  kayitSure: { color: renk.soluk, fontVariant: ['tabular-nums'] },
+  iptal: { paddingVertical: 6, paddingHorizontal: 4 },
+  iptalYazi: { fontSize: 15, color: renk.kobalt, fontWeight: '600' },
   gonderPasif: { backgroundColor: renk.tusKenar, borderBottomColor: renk.tusKenar },
 });

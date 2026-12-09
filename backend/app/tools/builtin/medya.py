@@ -1,11 +1,4 @@
-"""Medya ve ses araçları.
-
-Senaryo: Bilgisayara hoparlör bağlı, sen başka odadasın; müziği durdurur, şarkıyı geçer, sesi kısarsın.
-
-- Medya tuşları (oynat/duraklat, sonraki, önceki) klavyedeki medya tuşlarına basmakla aynıdır;
-  o an ses çalan uygulamaya gider (Spotify, YouTube, Windows Media Player...).
-- Ses düzeyi Windows'un ana ses düzeyidir (pycaw paketiyle okunur ve ayarlanır).
-"""
+"""Medya tuşları ve ana ses düzeyi."""
 
 from __future__ import annotations
 

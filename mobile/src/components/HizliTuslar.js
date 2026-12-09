@@ -1,6 +1,4 @@
-// Sohbet ekranının altındaki kaydırmalı hızlı eylem "tuşları".
-// Klavye tuşu gibi: alt kenarı kalın, basınca 2 px çöker.
-// Kartlar sunucudaki config/quick_actions.yaml'dan gelir; sık kullanılanlar öne alınır.
+// Sohbet ekranının altındaki kaydırmalı hızlı eylem tuşları (config/quick_actions.yaml); sık kullanılanlar öne gelir.
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Ikon from './Ikon';
@@ -55,7 +53,7 @@ const styles = StyleSheet.create({
   basili: { borderBottomWidth: 2, marginTop: 2, backgroundColor: renk.kobaltSoluk },
   pasif: { opacity: 0.45 },
   etiket: { fontSize: 11.5, lineHeight: 14, color: renk.murekkep, textAlign: 'center', fontWeight: '500' },
-  // Bu tuş komutu hemen göndermez, yazı kutusuna yazar: köşede küçük bir nokta
+  // Komutu yazı kutusuna yazan tuşlarda köşede nokta
   yazNokta: {
     position: 'absolute',
     top: 6,

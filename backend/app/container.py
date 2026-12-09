@@ -1,8 +1,4 @@
-"""Bileşenleri bir araya getiren kutu (dependency container).
-
-Uygulama açılırken bir kez oluşturulur ve ``app.state.container`` içinde tutulur.
-Testlerde sahte bir LLM verilerek aynı yapı kullanılır.
-"""
+"""Uygulama bileşenlerini oluşturup birbirine bağlar."""
 
 from __future__ import annotations
 
@@ -21,6 +17,7 @@ from app.security.approvals import ApprovalStore
 from app.security.path_guard import PathGuard
 from app.settings import Settings
 from app.storage.db import Database
+from app.stt import SesTanima
 from app.tools.base import ToolContext
 from app.tools.registry import ToolRegistry
 
@@ -41,6 +38,7 @@ class Container:
     agent: Agent
     router: ToolRouter | None = None
     mcp: McpManager | None = None
+    stt: SesTanima | None = None
 
     async def aclose(self) -> None:
         if self.mcp is not None:
@@ -59,8 +57,30 @@ def build_registry(settings: Settings, config: AppConfig) -> ToolRegistry:
     return registry
 
 
+def ses_ipuclari(config: AppConfig) -> list[str]:
+    """Whisper'a verilecek ipucu kelimeler: uygulama adları ve takma adları."""
+    kelimeler: list[str] = []
+    for app in config.applications.applications.values():
+        kelimeler.append(app.display_name)
+        kelimeler.extend(app.aliases)
+    return kelimeler
+
+
+def build_stt(settings: Settings, config: AppConfig) -> SesTanima:
+    return SesTanima(
+        enabled=settings.stt_enabled,
+        model=settings.stt_model,
+        device=settings.stt_device,
+        compute_type=settings.stt_compute_type,
+        cpu_threads=settings.stt_cpu_threads,
+        beam_size=settings.stt_beam_size,
+        max_seconds=settings.stt_max_seconds,
+        ipuclari=ses_ipuclari(config),
+    )
+
+
 async def build_container(settings: Settings, *, llm: ChatModel | None = None, enable_mcp: bool = True,
-                          router: ToolRouter | None = None) -> Container:
+                          router: ToolRouter | None = None, stt: SesTanima | None = None) -> Container:
     config = load_app_config(settings.config_dir)
     db = Database(settings.db_path)
     auth = AuthService(
@@ -95,6 +115,10 @@ async def build_container(settings: Settings, *, llm: ChatModel | None = None, e
         )
     await router.hazirla(registry.all())  # MCP araçları eklendikten sonra
 
+    if stt is None:
+        stt = build_stt(settings, config)
+    stt.arka_planda_yukle()
+
     approvals = ApprovalStore(settings.approval_ttl_seconds)
     conversation = Conversation(settings.history_max_turns, settings.history_enabled)
     agent = Agent(
@@ -122,4 +146,5 @@ async def build_container(settings: Settings, *, llm: ChatModel | None = None, e
         agent=agent,
         router=router,
         mcp=mcp,
+        stt=stt,
     )

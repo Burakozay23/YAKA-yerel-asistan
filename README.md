@@ -13,19 +13,11 @@
 
 </div>
 
-Telefondan *"Şarkıyı geç"*, *"Counter-Strike 2'yi başlat"*, *"Bilgisayarı kilitle"* ya da *"20 dakika sonra çamaşırı hatırlat"* yazarsın; bilgisayar yapar.
+Telefondan *"Şarkıyı geç"*, *"Counter-Strike 2'yi başlat"*, *"Bilgisayarı kilitle"* ya da *"20 dakika sonra çamaşırı hatırlat"* dersin (yazarak ya da konuşarak); bilgisayar yapar.
 
 - Komutu yerel bir LLM (Ollama) anlar ve tanımlı araçlardan doğru olanı seçer (**tool calling**).
 - Riskli işlemler telefondan onaylanmadan yapılmaz.
 - Bulut yok, ücretli API yok. Sistem yalnızca yerel ağda çalışır.
-
-<!--
-<p align="center">
-  <img src="docs/gorseller/giris.png" width="230">
-  <img src="docs/gorseller/sohbet.png" width="230">
-  <img src="docs/gorseller/onay.png" width="230">
-</p>
--->
 
 ## Özellikler
 
@@ -34,6 +26,7 @@ Telefondan *"Şarkıyı geç"*, *"Counter-Strike 2'yi başlat"*, *"Bilgisayarı 
 - **Uygulamalar:** aç, kapat, zorla kapat, açık olanları listele
 - **Ekran ve güç:** kilitle, bilgisayara mesaj göster, uyku, zamanlanmış kapatma
 - **Web ve pano:** site aç, YouTube veya Google'da ara, telefondan panoya metin gönder
+- **Sesli komut:** mikrofona dokunup konuşursun; ses bilgisayarda Whisper ile yazıya çevrilir, kontrol edip gönderirsin
 - **Notlar (MCP):** not, görev ve hatırlatıcı; hatırlatıcının zamanı gelince bilgisayarda bildirim çıkar
 - **Araç seçici:** her mesajda modele sadece ilgili araçları gösterir, 8 GB VRAM'de hızlı kalır
 - **Genişletilebilir:** uygulama, araç ve MCP sunucusu eklemek için YAML dosyasını düzenlemen yeterli
@@ -76,8 +69,9 @@ Copy-Item backend\.env.example backend\.env
 cd backend
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python -m scripts.set_password    # telefonda gireceğin şifre
+python -m scripts.stt_hazirla     # sesli komut modelini indir (bir kere, ~1,6 GB)
 python -m app
 ```
 
@@ -108,7 +102,7 @@ Ayar dosyalarının hepsi `config/` klasöründe. Değişiklikten sonra backend'
 | `permissions.yaml` | Dosya araçlarının erişebileceği klasörler |
 | `mcp_servers.yaml` | MCP sunucuları |
 | `quick_actions.yaml` | Telefondaki hızlı tuşlar |
-| `backend/.env` | Port, model, oturum süresi |
+| `backend/.env` | Port, model, oturum süresi, sesli komut modeli (`STT_*`) |
 
 - Kişisel kopyalar `.gitignore`'da, yani GitHub'a gitmez.
 - Yollarda kullanıcı adı yerine `{home}` veya `%LOCALAPPDATA%` yazabilirsin.
@@ -118,6 +112,7 @@ Ayar dosyalarının hepsi `config/` klasöründe. Değişiklikten sonra backend'
 
 - Sunucu internete açılmaz. Firewall kuralı yalnızca Özel ağa ve aynı alt ağa izin verir. Ollama sadece `127.0.0.1` üzerinden erişilebilir.
 - Şifre Argon2 ile hash'lenir. Giriş denemeleri sınırlıdır. Telefon token saklamaz, şifre her açılışta sorulur.
+- Sesli komutun sesi bilgisayara gider, orada çevrilir; diske ve loglara yazılmaz. Metin otomatik gönderilmez.
 - Model yalnızca tanımlı araçları çağırabilir; komut satırına erişimi yoktur.
 - Riskli işlemler (zorla kapatma, uyku, kapatma, silme) telefondan onay ister. Onay tam parametrelere bağlıdır ve 120 saniye geçerlidir.
 
@@ -138,8 +133,11 @@ python -m evaluation.run_eval --models qwen3:8b   # tool seçimi doğruluğu (73
 | "Project is incompatible with this version of Expo Go" | [expo.dev/go](https://expo.dev/go) adresinden SDK 54 sürümünü kur. |
 | "Model çalışmıyor" | Ollama'yı aç; `ollama list` ile modelin indiğini kontrol et. |
 | Cevaplar yavaş | `ollama ps` çıktısında `100% GPU` görünmeli. Laptopu şarja tak. |
-| `Activate.ps1` çalışmıyor | `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser` |
+| `Activate.ps1` çalışmıyor | Komutu `.\.venv\Scripts\Activate.ps1` şeklinde yaz; izin hatasıysa `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser` |
+| "Fatal error in launcher" | Proje klasörü taşınmış; sanal ortam taşınamaz. `.venv` klasörünü silip yeniden oluştur. Projeyi OneDrive ve Türkçe karakterli klasörlerin dışında tutmak önerilir. |
 | Şifreyi unuttum | `python -m scripts.set_password` |
+| "Sesli komut hazır değil" | `python -m scripts.stt_hazirla` ile modeli indir, backend'i yeniden başlat. Durumu telefonda Ayarlar ekranında görürsün. Mikrofon tuşu hiç yoksa `.env`'de `STT_ENABLED=true` olmalı. |
+| Sesli komut yavaş ya da hatalı | Bir kayıtla modelleri karşılaştır: `python -m scripts.stt_hazirla --dosya kayit.m4a --karsilastir small medium large-v3-turbo`, beğendiğini `.env`'de `STT_MODEL` yap. |
 
 Loglar: `backend/logs/app.log`
 

@@ -1,13 +1,5 @@
-"""Klasör bekçisi: dosya araçlarının yalnızca izinli klasörlerde çalışmasını sağlar.
-
-Her yol kullanılmadan önce:
-1. Biçim kontrolünden geçer (boş, NUL karakteri, UNC/cihaz yolu, alternatif veri akışı).
-2. Göreli ise: ilk parçası bir izinli klasörün adıysa ("Notlar/a.md") o klasöre, değilse
-   varsayılan izinli klasöre göre tamamlanır.
-3. Tam yola çevrilir (``..``, kısayol ve junction'lar çözülür).
-4. İzinli köklerden birinin içinde mi diye bakılır (Windows'ta büyük/küçük harf duyarsız).
-5. Yazma isteniyorsa kökün ``read_write`` olduğu ve uzantının engelli olmadığı kontrol edilir.
-"""
+"""Dosya yolu doğrulama: yollar izinli köklerin dışına çıkamaz; yazma izni ve engelli
+uzantılar kontrol edilir."""
 
 from __future__ import annotations
 
@@ -40,7 +32,6 @@ class PathGuard:
             resolved.append(Root(path, root.mode == "read_write", root.default, root.ad or path.name))
         self.roots = resolved
 
-    # ------------------------------------------------------------ yardımcılar
     @staticmethod
     def _norm(path: Path) -> str:
         return os.path.normcase(os.path.normpath(str(path)))
@@ -63,7 +54,6 @@ class PathGuard:
     def display(self, path: Path) -> str:
         return str(path)
 
-    # ------------------------------------------------------------ ana kontrol
     def resolve(self, raw: str, *, write: bool = False, must_exist: bool = False) -> Path:
         if not self.roots:
             raise ToolError("Hiç izinli klasör tanımlanmamış (config/permissions.yaml).")

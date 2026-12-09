@@ -27,7 +27,14 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Sesli komutları yazıya çevirmek için mikrofon gerekir."
+        }
+      ],
+      "expo-asset"
     ]
   }
 }

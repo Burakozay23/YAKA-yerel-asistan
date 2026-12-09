@@ -1,11 +1,4 @@
-"""Bilgisayarda yüklü uygulamaları Başlat menüsü ve masaüstü kısayollarından bulma.
-
-``applications.yaml``'da olmayan bir uygulama (ör. Steam, Discord, bir oyun) istendiğinde
-buradan bulunur. Bu uygulamalar listede olmadığı için açılmadan önce kullanıcı onayı istenir.
-
-Taranan yerler (alt klasörler dahil): Başlat menüsü (tüm kullanıcılar + bu kullanıcı), masaüstü.
-Kaldırma / yardım / web sitesi kısayolları atlanır. Sonuç 2 dakika önbellekte tutulur.
-"""
+"""Başlat menüsü ve masaüstü kısayollarından yüklü uygulamaları bulur (2 dk önbellek)."""
 
 from __future__ import annotations
 

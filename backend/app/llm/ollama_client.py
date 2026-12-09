@@ -1,11 +1,5 @@
-"""Ollama ile konuşan tek modül.
-
-Ollama'nın ``/api/chat`` ucu doğrudan kullanılır (LangChain gibi bir ara katman yok);
-böylece tool-calling döngüsünün her adımı kodda açıkça görünür.
-
-Ollama çalışmıyorsa :class:`LLMUnavailableError` fırlatılır. Sistem bu durumda
-başka bir (bulut) modele GEÇMEZ; kullanıcıya Ollama'yı başlatmasını söyler.
-"""
+"""Ollama ``/api/chat`` istemcisi. Ollama çalışmıyorsa bulut modele geçilmez,
+:class:`LLMUnavailableError` fırlatılır."""
 
 from __future__ import annotations
 

@@ -1,15 +1,5 @@
-"""MCP Client: ``config/mcp_servers.yaml``'daki sabit sunuculara bağlanır.
-
-Açılışta her etkin sunucu için:
-1. Sunucu bir alt süreç olarak başlatılır ve stdio üzerinden bağlanılır (port açılmaz).
-2. ``list_tools`` ile araçları keşfedilir.
-3. Her araç :class:`ToolSpec`'e sarılıp registry'ye eklenir. Ad: ``<sunucu>__<araç>``.
-   Böylece iki sunucuda aynı adlı araç olsa bile isimler çakışmaz.
-4. Parametreler, sunucunun verdiği JSON Schema ile doğrulanır.
-5. Risk seviyesi sunucunun beyanından DEĞİL, config'ten gelir (varsayılan YÜKSEK).
-
-Bir sunucuya bağlanılamazsa hata loglanır ve sistemin geri kalanı çalışmaya devam eder.
-"""
+"""``config/mcp_servers.yaml``'daki sunuculara stdio ile bağlanır, araçlarını ``<sunucu>__<araç>``
+adıyla kaydeder. Risk seviyesi sunucudan değil config'ten gelir (varsayılan YÜKSEK)."""
 
 from __future__ import annotations
 

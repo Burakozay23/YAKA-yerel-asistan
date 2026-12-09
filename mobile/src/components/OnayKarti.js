@@ -1,6 +1,4 @@
-// Yüksek riskli işlem için onay kartı. Yazı kutusunun hemen üstüne sabitlenir.
-// Açıklama metni sunucudaki koddan gelir (LLM yazmaz). Kalan süre çubukla gösterilir;
-// süre dolarsa işlem yapılmaz.
+// Riskli işlem için onay kartı; açıklama sunucudan gelir, süre dolarsa işlem yapılmaz.
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -13,7 +11,7 @@ export default function OnayKarti({ onay, bekliyor, onKarar }) {
   const [toplam] = useState(Math.max(onay.expires_in, 1));
   const [ayrinti, setAyrinti] = useState(false);
 
-  // Sunucudan her sorguda güncel süre gelir; arada saniye saniye geri say.
+  // Sorgular arasında yerelde geri say.
   useEffect(() => setKalan(onay.expires_in), [onay.expires_in]);
   useEffect(() => {
     const t = setInterval(() => setKalan((k) => Math.max(0, k - 1)), 1000);

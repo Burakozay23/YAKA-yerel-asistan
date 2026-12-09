@@ -1,8 +1,4 @@
-"""Ollama çalışıyor mu, ayarlı model indirilmiş mi? Hızlı kontrol.
-
-Kullanım:
-    python -m scripts.check_ollama
-"""
+"""Ollama'nın çalıştığını ve gerekli modellerin indirildiğini kontrol eder."""
 
 from __future__ import annotations
 

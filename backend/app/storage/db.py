@@ -1,8 +1,4 @@
-"""SQLite veritabanı: şifre hash'i, oturumlar ve audit (işlem) kaydı.
-
-Tek kullanıcılı, tek süreçli bir uygulama olduğu için basit bir kilitle
-korunan tek bağlantı yeterlidir.
-"""
+"""SQLite: şifre hash'i, oturumlar ve işlem kaydı."""
 
 from __future__ import annotations
 
@@ -68,7 +64,6 @@ class Database:
         with self._lock:
             self._conn.close()
 
-    # ------------------------------------------------------------ şifre
     def get_password_hash(self) -> str | None:
         with self._lock:
             row = self._conn.execute("SELECT password_hash FROM auth WHERE id = 1").fetchone()
@@ -84,7 +79,6 @@ class Database:
             )
             self._conn.commit()
 
-    # ------------------------------------------------------------ oturumlar
     def add_session(self, token_hash: str, expires_at: float) -> None:
         with self._lock:
             self._conn.execute(
@@ -115,7 +109,6 @@ class Database:
             self._conn.execute("DELETE FROM sessions WHERE expires_at < ?", (time.time(),))
             self._conn.commit()
 
-    # ------------------------------------------------------------ audit
     def add_audit(
         self,
         *,

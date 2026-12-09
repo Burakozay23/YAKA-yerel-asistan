@@ -1,8 +1,4 @@
-"""İzin katmanı: bir araç çağrısının çalışıp çalışamayacağına karar verir.
-
-Bu karar tamamen kodla verilir; LLM'e sorulmaz. Model ne üretirse üretsin,
-YÜKSEK riskli bir işlem kullanıcı onayı olmadan çalışamaz.
-"""
+"""Araç çağrısının çalışıp çalışmayacağına (izin / onay / ret) kod içinde karar verir."""
 
 from __future__ import annotations
 

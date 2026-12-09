@@ -1,12 +1,6 @@
-"""``config/`` klasöründeki YAML dosyalarını okur ve doğrular.
+"""``config/`` altındaki YAML dosyalarını okur ve doğrular.
 
-Her dosya için önce kişisel sürüm (``applications.yaml``) aranır; yoksa repodaki
-örnek sürüm (``applications.example.yaml``) kullanılır. Kişisel sürümler
-``.gitignore`` içindedir, böylece kişisel klasör yolları GitHub'a gitmez.
-
-Bu dosyalar sayesinde uygulama, klasör, araç ve MCP sunucusu eklemek/çıkarmak
-için kod değiştirmek gerekmez.
-"""
+Kişisel dosya (``x.yaml``) yoksa örneği (``x.example.yaml``) kullanılır."""
 
 from __future__ import annotations
 
@@ -28,17 +22,11 @@ class ConfigError(RuntimeError):
     """Bir config dosyası okunamadığında veya geçersiz olduğunda fırlatılır."""
 
 
-# ---------------------------------------------------------------- uygulamalar
 _ORTAM = re.compile(r"%([A-Za-z0-9_()]+)%")
 
 
 def yolu_genislet(yol: str) -> str:
-    """Config'teki yollarda kullanıcıya özel kısımları açar; böylece dosyalara kullanıcı adı yazılmaz.
-
-    - ``{home}`` ve baştaki ``~`` → kullanıcı klasörü (ör. C:/Users/ad)
-    - ``%USERPROFILE%``, ``%LOCALAPPDATA%`` gibi ortam değişkenleri → değerleri
-      (tanımsız bir değişken olduğu gibi bırakılır)
-    """
+    """``{home}``, baştaki ``~`` ve ``%DEGISKEN%`` ifadelerini açar (tanımsız değişken olduğu gibi kalır)."""
     yol = yol.strip().replace("{home}", str(Path.home()))
     if yol == "~" or yol.startswith(("~/", "~\\")):
         yol = str(Path.home()) + yol[1:]
@@ -82,7 +70,6 @@ class ApplicationsConfig(BaseModel):
         return apps
 
 
-# ---------------------------------------------------------------- izinler
 class AllowedRoot(BaseModel):
     path: str
     ad: str | None = None  # kısa ad: model "Notlar/alisveris.md" diye yazabilsin
@@ -119,7 +106,6 @@ class PermissionsConfig(BaseModel):
         return v or []
 
 
-# ---------------------------------------------------------------- araçlar
 class ToolOverride(BaseModel):
     enabled: bool | None = None  # boş: aracın koddaki varsayılanı (bazı araçlar varsayılan kapalı)
     risk: RiskName | None = None
@@ -137,7 +123,6 @@ class ToolsConfig(BaseModel):
         return v or {}
 
 
-# ---------------------------------------------------------------- MCP
 class McpToolOverride(BaseModel):
     enabled: bool = True
     risk: RiskName | None = None
@@ -175,7 +160,6 @@ class McpServersConfig(BaseModel):
         return servers
 
 
-# ---------------------------------------------------------------- hızlı eylemler
 class QuickAction(BaseModel):
     etiket: str = Field(..., max_length=24)
     ikon: str = "flash-outline"          # Ionicons adı veya bir emoji
@@ -194,7 +178,6 @@ class QuickActionsConfig(BaseModel):
         return v or []
 
 
-# ---------------------------------------------------------------- yükleme
 def _read_yaml(config_dir: Path, name: str) -> dict[str, Any]:
     personal = config_dir / f"{name}.yaml"
     example = config_dir / f"{name}.example.yaml"
@@ -234,5 +217,5 @@ def load_app_config(config_dir: Path) -> AppConfig:
         )
     except ConfigError:
         raise
-    except Exception as exc:  # pydantic doğrulama hataları
+    except Exception as exc:
         raise ConfigError(f"Config doğrulanamadı: {exc}") from exc
