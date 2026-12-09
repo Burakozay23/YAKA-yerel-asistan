@@ -157,7 +157,7 @@ export default function AyarlarEkrani({ api, onCikis }) {
           )}
         </View>
 
-        <Text style={styles.bolum}>Ajanın yapabildikleri</Text>
+        <Text style={styles.bolum}>YAKA'nın yapabildikleri</Text>
         <Text style={styles.aciklama}>
           Yüksek riskli işlemler yapılmadan önce telefonuna onay kartı gelir.
         </Text>

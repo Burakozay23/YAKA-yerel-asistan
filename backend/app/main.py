@@ -36,7 +36,7 @@ def create_app(settings: Settings | None = None, *, llm: ChatModel | None = None
             await container.aclose()
 
     app = FastAPI(
-        title="Yerel Yapay Zekâ Ajanı",
+        title="YAKA - Yerel Akıllı Komut Asistanı",
         version="1.0.0",
         lifespan=lifespan,
         docs_url="/docs",

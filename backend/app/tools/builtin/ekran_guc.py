@@ -38,7 +38,7 @@ def ekrani_kilitle(ctx: ToolContext) -> dict[str, Any]:
     risk=Risk.DUSUK,
     kategori="guc",
 )
-def bildirim_goster(ctx: ToolContext, mesaj: str, baslik: str = "Yerel Ajan") -> dict[str, Any]:
+def bildirim_goster(ctx: ToolContext, mesaj: str, baslik: str = "YAKA") -> dict[str, Any]:
     """Show a notification message on the computer screen right now.
 
     Use to leave a message for someone at the computer or as an instant alert
@@ -55,7 +55,7 @@ def bildirim_goster(ctx: ToolContext, mesaj: str, baslik: str = "Yerel Ajan") ->
     mesaj = mesaj.strip()
     if not mesaj or len(mesaj) > 500:
         raise ToolError("Mesaj boş olmamalı ve en fazla 500 karakter olmalı.")
-    yol = winapi.bildirim(baslik.strip() or "Yerel Ajan", mesaj)
+    yol = winapi.bildirim(baslik.strip() or "YAKA", mesaj)
     return {"gosterildi": True, "yontem": yol, "ozet": "Bilgisayarda mesaj gösterildi"}
 
 
@@ -64,7 +64,7 @@ def bildirim_goster(ctx: ToolContext, mesaj: str, baslik: str = "Yerel Ajan") ->
     ornekler=("Bilgisayarı uyut", "uyku moduna al"),
     risk=Risk.YUKSEK,
     kategori="guc",
-    describe=lambda ctx, p: "Bilgisayar birkaç saniye sonra UYKU moduna geçecek. Ajanla bağlantı kopacak.",
+    describe=lambda ctx, p: "Bilgisayar birkaç saniye sonra UYKU moduna geçecek. YAKA ile bağlantı kopacak.",
 )
 def uyku_moduna_al(ctx: ToolContext) -> dict[str, Any]:
     """Put the computer to sleep. The agent will be unreachable until the computer wakes up.

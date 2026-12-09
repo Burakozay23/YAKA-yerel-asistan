@@ -30,13 +30,27 @@ import { renk, yaricap } from '../tema';
 const SORGU_ARALIGI = 1000; // ms
 const EN_FAZLA_AG_HATASI = 5;
 
+// Sohbetin başındaki karşılama mesajı. Telefonda üretilir; modele gönderilmez, beklemeye yol açmaz.
+const karsilamaMesaji = () => ({ id: 'karsilama', tur: 'ajan', karsilama: true, zaman: Date.now() });
+
+function karsilamaMetni(sesVar) {
+  return (
+    'Merhaba, ben YAKA. Bilgisayarını telefondan kontrol etmene yardım eden yerel asistanınım; ' +
+    'her şey kendi bilgisayarında çalışıyor.\n\n' +
+    (sesVar
+      ? 'Ne yapmamı istersin? Yazabilir, mikrofona dokunup söyleyebilir ya da aşağıdaki tuşlardan birini seçebilirsin. '
+      : 'Ne yapmamı istersin? Yazabilir ya da aşağıdaki tuşlardan birini seçebilirsin. ') +
+    'Riskli bir işlem yapmadan önce sana sorarım.'
+  );
+}
+
 function titret(tur) {
   if (Platform.OS === 'web') return;
   Haptics.notificationAsync(tur).catch(() => {});
 }
 
 export default function SohbetEkrani({ navigation, api }) {
-  const [mesajlar, setMesajlar] = useState([]);
+  const [mesajlar, setMesajlar] = useState(() => [karsilamaMesaji()]);
   const [metin, setMetin] = useState('');
   const [gorev, setGorev] = useState(null); // sunucudaki aktif görevin son hali
   const [kararGonderiliyor, setKararGonderiliyor] = useState(false);
@@ -155,7 +169,7 @@ export default function SohbetEkrani({ navigation, api }) {
     } catch {
       // sunucuya ulaşılamazsa ekranı yine de temizle
     }
-    setMesajlar([]);
+    setMesajlar([karsilamaMesaji()]);
   }
 
   async function gonder(hazirMetin) {
@@ -222,17 +236,6 @@ export default function SohbetEkrani({ navigation, api }) {
     }
   }
 
-  const bosEkran = (
-    <View style={styles.bos}>
-      <Text style={styles.bosBaslik}>Bilgisayarın hazır.</Text>
-      <Text style={styles.bosAlt}>
-        {durum?.ses?.acik
-          ? 'Ne yapmamı istediğini yaz, mikrofona dokunup söyle ya da aşağıdaki tuşlardan birini seç. Riskli işlemlerden önce sana sorarım.'
-          : 'Ne yapmamı istediğini yaz ya da aşağıdaki tuşlardan birine dokun. Riskli işlemlerden önce sana sorarım.'}
-      </Text>
-    </View>
-  );
-
   const gonderilebilir = metin.trim().length > 0 && !gorev;
   const sesVar = !!durum?.ses?.acik;
   const sesModu = ses.asama !== 'bos';
@@ -256,13 +259,15 @@ export default function SohbetEkrani({ navigation, api }) {
       <FlatList
         ref={listeRef}
         style={styles.liste}
-        contentContainerStyle={[styles.listeIcerik, mesajlar.length === 0 && !gorev && styles.listeBos]}
+        contentContainerStyle={styles.listeIcerik}
         data={mesajlar}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <MesajBalonu mesaj={item} />}
+        extraData={sesVar}
+        renderItem={({ item }) => (
+          <MesajBalonu mesaj={item.karsilama ? { ...item, metin: karsilamaMetni(sesVar) } : item} />
+        )}
         onContentSizeChange={() => listeRef.current?.scrollToEnd({ animated: true })}
         keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={gorev ? null : bosEkran}
         ListFooterComponent={gorev && !gorev.pending_approval ? <DurumGostergesi gorev={gorev} /> : null}
       />
 
@@ -310,7 +315,7 @@ export default function SohbetEkrani({ navigation, api }) {
               style={styles.girdi}
               value={metin}
               onChangeText={setMetin}
-              placeholder={gorev ? 'Ajan çalışıyor…' : sesVar ? 'Yaz ya da mikrofona dokun' : 'Bilgisayarına bir şey söyle'}
+              placeholder={gorev ? 'YAKA çalışıyor…' : sesVar ? 'Yaz ya da mikrofona dokun' : 'Bilgisayarına bir şey söyle'}
               placeholderTextColor={renk.soluk}
               editable={!gorev}
               multiline
@@ -350,12 +355,8 @@ export default function SohbetEkrani({ navigation, api }) {
 const styles = StyleSheet.create({
   kap: { flex: 1, backgroundColor: renk.zemin },
   liste: { flex: 1 },
-  listeIcerik: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 },
-  listeBos: { flexGrow: 1, justifyContent: 'flex-end' },
-
-  bos: { paddingBottom: 12, gap: 8 },
-  bosBaslik: { fontSize: 30, lineHeight: 36, fontWeight: '700', color: renk.murekkep, letterSpacing: -0.5 },
-  bosAlt: { fontSize: 15, lineHeight: 22, color: renk.soluk, maxWidth: 320 },
+  // Mesajlar alttan, yazı kutusunun yanından başlar.
+  listeIcerik: { flexGrow: 1, justifyContent: 'flex-end', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 },
 
   baslikSag: { flexDirection: 'row', alignItems: 'center', gap: 16, marginRight: 4 },
   durumHap: {

@@ -1,6 +1,6 @@
 // Giriş: bilgisayar otomatik aranır, bulunamazsa adres elle girilir.
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
@@ -87,10 +87,13 @@ export default function GirisEkrani({ sonSunucu, mesaj, onGiris }) {
     <SafeAreaView style={styles.kap}>
       <KlavyeAlani style={styles.kap}>
         <ScrollView contentContainerStyle={styles.icerik} keyboardShouldPersistTaps="handled">
-          <View style={styles.logo}>
-            <Ionicons name="desktop-outline" size={28} color={renk.kobalt} />
-          </View>
-          <Text style={styles.baslik}>Yerel Ajan</Text>
+          <Image
+            source={require('../../assets/yaka-logo.png')}
+            style={styles.logo}
+            resizeMode="contain"
+            accessibilityRole="image"
+            accessibilityLabel="YAKA, Yerel Akıllı Komut Asistanı"
+          />
           <Text style={styles.altBaslik}>Bilgisayarına telefondan komut ver. Her şey kendi bilgisayarında çalışır.</Text>
 
           {bilgi !== '' && <Text style={styles.bilgi}>{bilgi}</Text>}
@@ -181,20 +184,7 @@ export default function GirisEkrani({ sonSunucu, mesaj, onGiris }) {
 const styles = StyleSheet.create({
   kap: { flex: 1, backgroundColor: renk.zemin },
   icerik: { flexGrow: 1, justifyContent: 'center', padding: 24 },
-  logo: {
-    width: 56,
-    height: 56,
-    borderRadius: yaricap.orta,
-    backgroundColor: renk.yuzey,
-    borderWidth: 1,
-    borderColor: renk.cizgi,
-    borderBottomWidth: 4,
-    borderBottomColor: renk.tusKenar,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 20,
-  },
-  baslik: { fontSize: 34, lineHeight: 40, fontWeight: '700', color: renk.murekkep, letterSpacing: -0.6 },
+  logo: { width: 220, height: 77, marginBottom: 16 }, // görselin oranı 1200x420
   altBaslik: { fontSize: 15.5, lineHeight: 22, color: renk.soluk, marginTop: 6, maxWidth: 320 },
   bilgi: { color: renk.amber, marginTop: 16, fontSize: 14, lineHeight: 20 },
 

@@ -34,7 +34,7 @@ def main() -> None:
         print(f"Ayarlar okunamadı (.env): {exc}", file=sys.stderr)
         raise SystemExit(1) from None
 
-    print("\n=== Yerel Yapay Zekâ Ajanı ===")
+    print("\n=== YAKA - Yerel Akıllı Komut Asistanı ===")
     print(f"Model : {settings.ollama_model}  (Ollama: {settings.ollama_url})")
     addresses = _lan_addresses()
     if addresses:

@@ -104,7 +104,7 @@ export default function App() {
         >
           {oturum ? (
             <>
-              <Stack.Screen name="Sohbet" options={{ title: 'Yerel Ajan' }}>
+              <Stack.Screen name="Sohbet" options={{ title: 'YAKA' }}>
                 {(props) => <SohbetEkrani {...props} api={api} />}
               </Stack.Screen>
               <Stack.Screen name="Ayarlar" options={{ title: 'Ayarlar' }}>

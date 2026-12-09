@@ -4,7 +4,9 @@ from datetime import datetime
 
 _DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
-SYSTEM_PROMPT = """You are a local assistant running on the user's Windows computer.
+SYSTEM_PROMPT = """Your name is YAKA (Yerel Akıllı Komut Asistanı). You are a local assistant running on
+the user's Windows computer and you help them control it from their phone.
+If the user asks who you are, introduce yourself as YAKA in one or two sentences.
 The user talks to you in Turkish from their phone. ALWAYS reply in Turkish, briefly and clearly.
 
 How to work:

@@ -1,6 +1,9 @@
 <div align="center">
 
-# Yerel Yapay Zekâ Ajanı
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/yaka-logo-beyaz.png">
+  <img src="mobile/assets/yaka-logo.png" alt="YAKA - Yerel Akıllı Komut Asistanı" width="360">
+</picture>
 
 **Bilgisayarını telefondan Türkçe komutlarla yönet. Yapay zekâ tamamen senin bilgisayarında çalışır.**
 
@@ -13,7 +16,7 @@
 
 </div>
 
-Telefondan *"Şarkıyı geç"*, *"Counter-Strike 2'yi başlat"*, *"Bilgisayarı kilitle"* ya da *"20 dakika sonra çamaşırı hatırlat"* dersin (yazarak ya da konuşarak); bilgisayar yapar.
+YAKA (Yerel Akıllı Komut Asistanı) ile telefondan *"Şarkıyı geç"*, *"Counter-Strike 2'yi başlat"*, *"Bilgisayarı kilitle"* ya da *"20 dakika sonra çamaşırı hatırlat"* dersin (yazarak ya da konuşarak); bilgisayar yapar.
 
 - Komutu yerel bir LLM (Ollama) anlar ve tanımlı araçlardan doğru olanı seçer (**tool calling**).
 - Riskli işlemler telefondan onaylanmadan yapılmaz.
@@ -27,6 +30,7 @@ Telefondan *"Şarkıyı geç"*, *"Counter-Strike 2'yi başlat"*, *"Bilgisayarı 
 - **Ekran ve güç:** kilitle, bilgisayara mesaj göster, uyku, zamanlanmış kapatma
 - **Web ve pano:** site aç, YouTube veya Google'da ara, telefondan panoya metin gönder
 - **Sesli komut:** mikrofona dokunup konuşursun; ses bilgisayarda Whisper ile yazıya çevrilir, kontrol edip gönderirsin
+- **Hızlı tuşlar:** sık kullanılan komutlar tek dokunuşla; en çok kullandıkların öne gelir
 - **Notlar (MCP):** not, görev ve hatırlatıcı; hatırlatıcının zamanı gelince bilgisayarda bildirim çıkar
 - **Araç seçici:** her mesajda modele sadece ilgili araçları gösterir, 8 GB VRAM'de hızlı kalır
 - **Genişletilebilir:** uygulama, araç ve MCP sunucusu eklemek için YAML dosyasını düzenlemen yeterli
@@ -79,8 +83,8 @@ python -m app
 
 Telefon ve bilgisayar aynı Wi-Fi'da ya da telefonun hotspot'unda olmalı. Ağ profilini **Özel** yap: Ayarlar → Ağ ve İnternet → Wi-Fi → Özellikler. Sonra:
 ```powershell
-New-NetFirewallRule -DisplayName "Yerel AI Ajan (8000)" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow -Profile Private -RemoteAddress LocalSubnet
-New-NetFirewallRule -DisplayName "Expo Metro (8081)"   -Direction Inbound -Protocol TCP -LocalPort 8081 -Action Allow -Profile Private -RemoteAddress LocalSubnet
+New-NetFirewallRule -DisplayName "YAKA (8000)" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow -Profile Private -RemoteAddress LocalSubnet
+New-NetFirewallRule -DisplayName "Expo Metro (8081)" -Direction Inbound -Protocol TCP -LocalPort 8081 -Action Allow -Profile Private -RemoteAddress LocalSubnet
 ```
 
 **5. Mobil uygulama** (yeni bir pencerede)
@@ -136,6 +140,7 @@ python -m evaluation.run_eval --models qwen3:8b   # tool seçimi doğruluğu (73
 | `Activate.ps1` çalışmıyor | Komutu `.\.venv\Scripts\Activate.ps1` şeklinde yaz; izin hatasıysa `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser` |
 | "Fatal error in launcher" | Proje klasörü taşınmış; sanal ortam taşınamaz. `.venv` klasörünü silip yeniden oluştur. Projeyi OneDrive ve Türkçe karakterli klasörlerin dışında tutmak önerilir. |
 | Şifreyi unuttum | `python -m scripts.set_password` |
+| Yeni logo veya ekranlar görünmüyor | Expo önbelleğini temizleyerek başlat: `npx expo start -c` |
 | "Sesli komut hazır değil" | `python -m scripts.stt_hazirla` ile modeli indir, backend'i yeniden başlat. Durumu telefonda Ayarlar ekranında görürsün. Mikrofon tuşu hiç yoksa `.env`'de `STT_ENABLED=true` olmalı. |
 | Sesli komut yavaş ya da hatalı | Bir kayıtla modelleri karşılaştır: `python -m scripts.stt_hazirla --dosya kayit.m4a --karsilastir small medium large-v3-turbo`, beğendiğini `.env`'de `STT_MODEL` yap. |
 
