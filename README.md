@@ -62,8 +62,8 @@ ollama pull qwen3-embedding:0.6b
 
 **2. Projeyi indir ve ayar dosyalarını oluştur**
 ```powershell
-git clone https://github.com/Burakozay23/yerel-ai-ajan.git
-cd yerel-ai-ajan
+git clone https://github.com/Burakozay23/YAKA-yerel-asistan.git
+cd YAKA-yerel-asistan
 Get-ChildItem config\*.example.yaml | ForEach-Object { Copy-Item $_ ($_.FullName -replace '\.example','') }
 Copy-Item backend\.env.example backend\.env
 ```
